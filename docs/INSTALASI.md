@@ -127,7 +127,7 @@ moderasi. Kata sandi seluruh akun contoh adalah `Kata-sandi-panjang-123`.
 | `bagaspratama` | anggota | bagas@ruangkarya.id |
 | `sintalarasati` | anggota | sinta@ruangkarya.id |
 | `damarwijaya` | anggota | damar@ruangkarya.id |
-| `sorahadi` | anggota | soraya@ruangkarya.id |
+| `sorayahadi` | anggota | soraya@ruangkarya.id |
 | `adminruang` | administrator | admin@ruangkarya.id |
 
 Untuk memulai dari basis data kosong tanpa data contoh, gunakan

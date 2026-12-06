@@ -365,10 +365,10 @@ Keduanya diterjemahkan menjadi `INSERT IGNORE`. Konsekuensinya, hasil `{:ok, str
 | --- | --- | --- |
 | `nara@ruangkarya.id` | `narapradipta` | member |
 | `bagas@ruangkarya.id` | `bagaspratama` | member |
-| `sinta@ruangkarya.id` | `sintaayu` | member |
-| `damar@ruangkarya.id` | `damarwulan` | member |
-| `soraya@ruangkarya.id` | `sorayarani` | member |
-| `admin@ruangkarya.id` | `admin` | admin |
+| `sinta@ruangkarya.id` | `sintalarasati` | member |
+| `damar@ruangkarya.id` | `damarwijaya` | member |
+| `soraya@ruangkarya.id` | `sorayahadi` | member |
+| `admin@ruangkarya.id` | `adminruang` | admin |
 
 Kata sandi seluruh akun: `Kata-sandi-panjang-123`.
 
