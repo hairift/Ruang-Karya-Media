@@ -43,7 +43,7 @@ jobs:
 
     steps:
       - name: Ambil kode
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Pasang Erlang dan Elixir
         uses: erlef/setup-beam@v1
