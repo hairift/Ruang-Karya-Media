@@ -472,6 +472,7 @@ defmodule RuangKaryaWeb.Components.UI do
           type="button"
           phx-click="like"
           phx-value-id={@post.id}
+          data-bunyi={if @liked, do: "batal", else: "suka"}
           aria-pressed={to_string(@liked)}
           class={[
             "rk-btn rk-btn-ghost rk-btn-sm gap-1.5",
@@ -495,6 +496,7 @@ defmodule RuangKaryaWeb.Components.UI do
           type="button"
           phx-click="repost"
           phx-value-id={@post.id}
+          data-bunyi="kirim"
           aria-pressed={to_string(@reposted)}
           class={["rk-btn rk-btn-ghost rk-btn-sm gap-1.5", @reposted && "text-[var(--rk-success)]"]}
         >
@@ -506,6 +508,7 @@ defmodule RuangKaryaWeb.Components.UI do
           type="button"
           phx-click="bookmark"
           phx-value-id={@post.id}
+          data-bunyi={if @bookmarked, do: "batal", else: "simpan"}
           aria-pressed={to_string(@bookmarked)}
           class={["rk-btn rk-btn-ghost rk-btn-sm gap-1.5", @bookmarked && "text-accent"]}
         >
@@ -517,8 +520,9 @@ defmodule RuangKaryaWeb.Components.UI do
           type="button"
           phx-click="share"
           phx-value-id={@post.id}
+          data-bunyi="klik"
           class="rk-btn rk-btn-ghost rk-btn-sm gap-1.5 ml-auto"
-          aria-label="Salin tautan postingan"
+          aria-label="Bagikan atau salin tautan postingan"
         >
           <.icon name="share-2" class="size-4" />
         </button>

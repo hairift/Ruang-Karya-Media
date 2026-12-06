@@ -14,8 +14,8 @@ defmodule RuangKaryaWeb.MessageLive.Show do
 
   use RuangKaryaWeb, :live_view
 
-  alias RuangKarya.Messaging
-  alias RuangKarya.Messaging.Conversation
+  alias RuangKarya.{Media, Messaging}
+  alias RuangKarya.Messaging.{Conversation, MessageAttachment}
 
   @emoji ~w(👍 ❤️ 😄 🎉 👏)
 
@@ -46,7 +46,13 @@ defmodule RuangKaryaWeb.MessageLive.Show do
          |> assign(:pesan_form, to_form(%{"body" => ""}, as: "message"))
          |> assign(:balasan, nil)
          |> assign(:emoji, @emoji)
-         |> assign(:mengetik, [])}
+         |> assign(:mengetik, [])
+         |> allow_upload(:lampiran,
+           accept: Media.ekstensi_lampiran(),
+           max_entries: 4,
+           max_file_size: Media.ukuran_lampiran(),
+           auto_upload: true
+         )}
     end
   end
 
@@ -122,7 +128,9 @@ defmodule RuangKaryaWeb.MessageLive.Show do
         params
       end
 
-    case Messaging.send_message(socket.assigns.user, socket.assigns.percakapan, attrs, []) do
+    lampiran = konsumsi_lampiran(socket)
+
+    case Messaging.send_message(socket.assigns.user, socket.assigns.percakapan, attrs, lampiran) do
       {:ok, _pesan} ->
         {:noreply,
          socket
@@ -136,6 +144,10 @@ defmodule RuangKaryaWeb.MessageLive.Show do
       {:error, _} ->
         {:noreply, put_flash(socket, :error, "Pesan tidak dapat dikirim.")}
     end
+  end
+
+  def handle_event("batal_lampiran", %{"ref" => ref}, socket) do
+    {:noreply, cancel_upload(socket, :lampiran, ref)}
   end
 
   def handle_event("balas", %{"id" => id}, socket) do
@@ -239,9 +251,11 @@ defmodule RuangKaryaWeb.MessageLive.Show do
 
           <div class="min-w-0 flex-1">
             <h1 class="truncate text-sm font-semibold text-ink">{judul(@percakapan, @lawan)}</h1>
+
             <p :if={@mengetik != []} class="truncate text-xs text-accent">
               {Enum.map_join(@mengetik, ", ", fn {_id, nama} -> nama end)} sedang mengetik...
             </p>
+
             <p :if={@mengetik == []} class="truncate text-xs text-ink-muted">
               {subjudul(@percakapan, @lawan)}
             </p>
@@ -255,6 +269,7 @@ defmodule RuangKaryaWeb.MessageLive.Show do
               >
                 <.icon name="more-horizontal" class="size-4" />
               </summary>
+
               <div class="absolute right-0 z-20 mt-1 w-56 rounded-[var(--radius-field)] border border-line bg-surface p-1 shadow-[var(--rk-shadow-md)]">
                 <form phx-submit="ganti_nama_grup" class="flex gap-1 p-1">
                   <label for="judul-grup-baru" class="rk-sr-only">Nama grup baru</label>
@@ -268,6 +283,7 @@ defmodule RuangKaryaWeb.MessageLive.Show do
                   />
                   <button type="submit" class="rk-btn rk-btn-secondary rk-btn-sm shrink-0">Simpan</button>
                 </form>
+
                 <button
                   type="button"
                   phx-click="keluar_grup"
@@ -280,7 +296,6 @@ defmodule RuangKaryaWeb.MessageLive.Show do
             </details>
           </div>
         </header>
-
         <%!-- Daftar pesan --%>
         <div
           id="daftar-pesan"
@@ -299,7 +314,6 @@ defmodule RuangKaryaWeb.MessageLive.Show do
             ]}
           >
             <.avatar user={pesan.user} size="xs" class="mt-1" />
-
             <div class={[
               "max-w-[78%] min-w-0",
               if(pesan.user_id == @user.id, do: "items-end text-right", else: "")
@@ -324,20 +338,50 @@ defmodule RuangKaryaWeb.MessageLive.Show do
                 )
               ]}>
                 <p :if={pesan.deleted_at} class="italic opacity-70">Pesan ini telah dihapus</p>
+
                 <p :if={pesan.body && !pesan.deleted_at} class="whitespace-pre-line">{pesan.body}</p>
 
                 <div :if={pesan.attachments != []} class="mt-2 space-y-1.5">
-                  <figure :for={lampiran <- pesan.attachments}>
-                    <img
-                      src={RuangKarya.Storage.url(lampiran.thumb_path || lampiran.path)}
-                      alt="Lampiran gambar pada pesan"
-                      class="max-h-56 rounded-[var(--radius-field)] object-cover"
-                      loading="lazy"
-                    />
+                  <figure :for={
+                    lampiran <-
+                      Enum.filter(pesan.attachments, &MessageAttachment.gambar?/1)
+                  }>
+                    <a
+                      href={RuangKarya.Storage.url(lampiran.path)}
+                      target="_blank"
+                      rel="noopener"
+                      class="block"
+                    >
+                      <img
+                        src={RuangKarya.Storage.url(lampiran.thumb_path || lampiran.path)}
+                        alt={lampiran.original_name || "Lampiran gambar pada pesan"}
+                        class="max-h-56 rounded-[var(--radius-field)] object-cover"
+                        loading="lazy"
+                      />
+                    </a>
                   </figure>
+
+                  <a
+                    :for={
+                      lampiran <-
+                        Enum.reject(pesan.attachments, &MessageAttachment.gambar?/1)
+                    }
+                    href={RuangKarya.Storage.url(lampiran.path)}
+                    download={lampiran.original_name || "berkas"}
+                    class="flex items-center gap-2 rounded-[var(--radius-field)] border border-line bg-surface px-2.5 py-1.5 text-xs text-ink"
+                  >
+                    <.icon name="file-text" class="size-4 shrink-0 text-ink-muted" />
+                    <span class="min-w-0 flex-1 truncate">
+                      {lampiran.original_name || "Berkas"}
+                    </span>
+
+                    <span class="shrink-0 text-ink-muted">
+                      {MessageAttachment.ukuran_terbaca(lampiran)}
+                    </span>
+                    <.icon name="download" class="size-3.5 shrink-0 text-ink-muted" />
+                  </a>
                 </div>
               </div>
-
               <%!-- Reaksi --%>
               <div :if={pesan.reactions != []} class="mt-1 flex flex-wrap gap-1">
                 <span
@@ -355,17 +399,20 @@ defmodule RuangKaryaWeb.MessageLive.Show do
                 <button type="button" phx-click="balas" phx-value-id={pesan.id} class="hover:text-ink">
                   Balas
                 </button>
+
                 <button
                   :for={emoji <- @emoji}
                   type="button"
                   phx-click="reaksi"
                   phx-value-id={pesan.id}
                   phx-value-emoji={emoji}
-                  class="hover:opacity-70"
+                  data-bunyi="reaksi"
+                  class="text-sm transition-transform hover:scale-125"
                   aria-label={"Beri reaksi " <> emoji}
                 >
                   {emoji}
                 </button>
+
                 <button
                   :if={pesan.user_id == @user.id}
                   type="button"
@@ -380,7 +427,6 @@ defmodule RuangKaryaWeb.MessageLive.Show do
             </div>
           </div>
         </div>
-
         <%!-- Kolom tulis --%>
         <footer class="border-t border-line px-3 py-3">
           <div
@@ -397,29 +443,116 @@ defmodule RuangKaryaWeb.MessageLive.Show do
             </button>
           </div>
 
-          <.form for={@pesan_form} id="pesan_form" phx-submit="kirim" class="flex items-end gap-2">
-            <div class="flex-1">
-              <label for="pesan-body" class="rk-sr-only">Tulis pesan</label>
-              <textarea
-                id="pesan-body"
-                name="message[body]"
-                rows="1"
-                maxlength="4000"
-                class="rk-textarea resize-none py-2"
-                placeholder="Tulis pesan..."
-                phx-change="mengetik"
-                phx-debounce="800"
-                autocomplete="off"
-              >{@pesan_form[:body].value}</textarea>
+          <.form
+            for={@pesan_form}
+            id="pesan_form"
+            phx-change="mengetik"
+            phx-submit="kirim"
+            class="space-y-2"
+          >
+            <%!-- Berkas yang menunggu dikirim --%>
+            <ul
+              :if={@uploads.lampiran.entries != []}
+              class="flex flex-wrap gap-2"
+              role="list"
+              aria-label="Berkas yang akan dilampirkan"
+            >
+              <li
+                :for={entri <- @uploads.lampiran.entries}
+                class="flex items-center gap-2 rounded-[var(--radius-field)] border border-line bg-surface px-2 py-1 text-xs"
+              >
+                <.icon name="paperclip" class="size-3.5 shrink-0 text-ink-muted" />
+                <span class="max-w-40 truncate">{entri.client_name}</span>
+                <span :if={entri.progress < 100} class="text-ink-muted">{entri.progress}%</span>
+                <button
+                  type="button"
+                  phx-click="batal_lampiran"
+                  phx-value-ref={entri.ref}
+                  class="text-ink-muted hover:text-[var(--rk-danger)]"
+                  aria-label={"Batalkan lampiran " <> entri.client_name}
+                >
+                  <.icon name="x" class="size-3.5" />
+                </button>
+              </li>
+            </ul>
+
+            <p :for={galat <- upload_errors(@uploads.lampiran)} class="rk-error" role="alert">
+              <.icon name="circle-alert" class="mt-0.5 size-3.5 shrink-0" />
+              <span>{pesan_lampiran(galat)}</span>
+            </p>
+
+            <div class="flex items-end gap-2">
+              <label
+                for={@uploads.lampiran.ref}
+                class="rk-btn rk-btn-ghost rk-btn-icon cursor-pointer"
+                title="Lampirkan gambar atau dokumen"
+              >
+                <.icon name="paperclip" class="size-4" />
+                <span class="rk-sr-only">Lampirkan gambar atau dokumen</span>
+              </label>
+              <.live_file_input upload={@uploads.lampiran} class="sr-only" />
+              <div class="flex-1">
+                <label for="pesan-body" class="rk-sr-only">Tulis pesan</label> <textarea
+                  id="pesan-body"
+                  name="message[body]"
+                  rows="1"
+                  maxlength="4000"
+                  class="rk-textarea resize-none py-2"
+                  placeholder="Tulis pesan..."
+                  phx-debounce="800"
+                  autocomplete="off"
+                >{@pesan_form[:body].value}</textarea>
+              </div>
+
+              <button
+                type="submit"
+                data-bunyi="kirim"
+                class="rk-btn rk-btn-primary rk-btn-icon"
+                aria-label="Kirim pesan"
+              >
+                <.icon name="send" class="size-4" />
+              </button>
             </div>
-            <.button type="submit" variant="primary" size="icon" aria-label="Kirim pesan">
-              <.icon name="send" class="size-4" />
-            </.button>
           </.form>
         </footer>
       </div>
     </Layouts.app>
     """
+  end
+
+  # Mengubah unggahan yang sudah selesai menjadi data lampiran siap simpan.
+  # Entri yang gagal diproses dikembalikan sebagai `:postpone` sehingga tidak
+  # menggagalkan pesan yang teksnya sudah valid.
+  defp konsumsi_lampiran(socket) do
+    # Hanya berkas yang benar-benar selesai diunggah yang dapat diproses.
+    # Berkas yang masih berjalan dibatalkan agar pengiriman tidak gagal.
+    socket =
+      Enum.reduce(socket.assigns.uploads.lampiran.entries, socket, fn entri, akumulasi ->
+        if entri.done?, do: akumulasi, else: cancel_upload(akumulasi, :lampiran, entri.ref)
+      end)
+
+    consume_uploaded_entries(socket, :lampiran, fn %{path: path}, entry ->
+      unggahan = %Plug.Upload{
+        path: path,
+        filename: entry.client_name,
+        content_type: entry.client_type
+      }
+
+      case Media.proses_lampiran(unggahan) do
+        {:ok, media} ->
+          {:ok,
+           %{
+             path: media.path,
+             thumb_path: media.thumb_path,
+             content_type: media.content_type,
+             byte_size: media.byte_size,
+             original_name: media.original_name
+           }}
+
+        {:error, _} ->
+          {:postpone, :gagal}
+      end
+    end)
   end
 
   defp lawan(%Conversation{is_group: true}, _user), do: nil
@@ -444,4 +577,9 @@ defmodule RuangKaryaWeb.MessageLive.Show do
 
   defp subjudul(_percakapan, %{user: user}), do: "@" <> user.username
   defp subjudul(_percakapan, _lawan), do: "Percakapan"
+
+  defp pesan_lampiran(:too_large), do: "berkas melebihi 10 MB"
+  defp pesan_lampiran(:not_accepted), do: "jenis berkas tidak didukung"
+  defp pesan_lampiran(:too_many_files), do: "maksimal empat berkas per pesan"
+  defp pesan_lampiran(_), do: "berkas tidak dapat dilampirkan"
 end

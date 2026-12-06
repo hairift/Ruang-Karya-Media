@@ -18,6 +18,8 @@ defmodule RuangKaryaWeb.FeedbackLive.Index do
 
   @impl true
   def mount(_params, _session, socket) do
+    socket = assign(socket, :page_title, "Umpan balik")
+
     {:ok, assign(socket, :jenis_opsi, [{"Semua jenis", ""} | Post.opsi_umpan_balik()])}
   end
 

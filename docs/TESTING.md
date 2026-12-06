@@ -8,13 +8,13 @@ Dokumen ini menjelaskan strategi pengujian RuangKarya, struktur berkas uji, cara
 | --- | --- |
 | Kerangka uji | ExUnit (bawaan Elixir) + `Phoenix.LiveViewTest` + `Phoenix.ConnTest` |
 | Basis data uji | MariaDB, basis data `ruang_karya_test` |
-| Berkas uji | 29 berkas |
-| Jumlah uji | 350 uji |
-| Cakupan baris | 72,36 persen, dengan ambang minimum 70 persen yang ditegakkan `mix test --cover` |
+| Berkas uji | 30 berkas |
+| Jumlah uji | 356 uji |
+| Cakupan baris | 72,75 persen, dengan ambang minimum 70 persen yang ditegakkan `mix test --cover` |
 | Status | Seluruh uji lulus, tanpa peringatan kompilasi |
 | Isolasi | Setiap uji berjalan dalam transaksi yang di-*rollback* (sandbox Ecto) |
 
-Cakupan 72 persen dihitung atas seluruh modul, termasuk templat HEEx yang dirender LiveView. Angka ini bukan tujuan akhir: ambang 70 dipilih agar penurunan cakupan yang tidak disengaja menggagalkan CI, tanpa memaksa penulisan uji yang hanya mengejar angka. Modul inti seperti `Accounts`, `Posts`, `Messaging`, `Notifications`, `FeedLive`, `UserAuth`, dan `Plugs.Keamanan` berada di atas 90 persen.
+Cakupan 72,75 persen dihitung atas seluruh modul, termasuk templat HEEx yang dirender LiveView. Angka ini bukan tujuan akhir: ambang 70 dipilih agar penurunan cakupan yang tidak disengaja menggagalkan CI, tanpa memaksa penulisan uji yang hanya mengejar angka. Modul inti seperti `Accounts`, `Posts`, `Messaging`, `Notifications`, `FeedLive`, `UserAuth`, dan `Plugs.Keamanan` berada di atas 90 persen.
 
 Uji tidak pernah di-*skip* atau dikosongkan untuk membuat hasil tampak hijau. Setiap uji menyentuh kode produksi melalui API publik konteks, *controller*, atau LiveView.
 
@@ -223,6 +223,40 @@ Beberapa hal diverifikasi secara manual dan didokumentasikan, bukan lewat ExUnit
 | Kontras warna WCAG 2.2 AA | Pengukuran rasio kontras, lihat `docs/AKSESIBILITAS.md` |
 | Navigasi papan tunas | Uji manual dengan Tab, Shift+Tab, Enter, Spasi, Escape |
 | Pembaca layar | Uji manual dengan NVDA di Windows dan VoiceOver di macOS |
+
+## Pengujian dua peramban untuk fitur waktu-nyata
+
+ExUnit memverifikasi pesan PubSub sampai ke proses LiveView, tetapi tidak dapat
+membuktikan bahwa dua orang yang berbeda benar-benar saling melihat pesan di
+layar tanpa memuat ulang. Untuk itu dipakai pengujian peramban dengan dua
+konteks terpisah yang masing-masing masuk sebagai pengguna berbeda.
+
+Skrip berada di `test/peramban/`. Direktori itu terpisah dari `mix test` karena
+membutuhkan Node.js dan Chromium. Lihat `test/peramban/README.md` untuk cara
+menyiapkannya. Alurnya:
+
+1. Dua konteks peramban masuk sebagai `nara@ruangkarya.id` dan
+   `bagas@ruangkarya.id`, keduanya membuka percakapan yang sama.
+2. Setiap halaman diberi penanda `window.__tanpaMuatUlang`. Penanda ini hilang
+   bila halaman dimuat ulang, sehingga dapat dipakai sebagai bukti bahwa
+   pembaruan datang lewat soket, bukan lewat navigasi.
+3. Nara mengirim pesan, lalu skrip menunggu teks itu muncul di layar Bagas.
+4. Bagas membalas, lalu skrip menunggu teks balasan muncul di layar Nara.
+5. Indikator mengetik diperiksa dengan cara yang sama.
+6. Nara menyukai karya baru milik Bagas. Skrip memastikan `aria-pressed` pada
+   tombol suka berubah dari `false` menjadi `true` tanpa muat ulang, dan lencana
+   notifikasi di layar Bagas bertambah tanpa muat ulang.
+7. Tombol simpan, tombol bagikan, pengalih bunyi, dan pengalih tema diuji dengan
+   pola yang sama.
+
+Hasil terakhir: 15 dari 15 pemeriksaan lulus. Untuk mengulang, jalankan
+`mix phx.server`, lalu `node test/peramban/uji-realtime.mjs`. Skrip menerbitkan
+sendiri satu karya baru atas nama Bagas setiap kali dijalankan, agar notifikasi
+yang diuji benar-benar baru.
+
+Pengujian serupa untuk unggahan berkas (`test/peramban/uji-unggah.mjs`) memeriksa bahwa
+gambar yang diunggah bukan hanya muncul di DOM, tetapi benar-benar termuat,
+dibuktikan dengan `naturalWidth` lebih besar dari nol.
 
 ## Integrasi berkelanjutan
 

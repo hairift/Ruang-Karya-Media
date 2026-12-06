@@ -14,7 +14,7 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
   @ukuran 10
 
   @impl true
-  def mount(_params, _session, socket), do: {:ok, socket}
+  def mount(_params, _session, socket), do: {:ok, assign(socket, :page_title, "Kolaborasi")}
 
   @impl true
   def handle_params(params, _uri, socket) do
@@ -66,21 +66,29 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.publik flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto w-full max-w-5xl px-5 py-10 lg:py-14">
+    <Layouts.app
+      flash={@flash}
+      current_scope={@current_scope}
+      halaman_aktif={:kolaborasi}
+      judul_halaman="Kolaborasi"
+      lebar="penuh"
+      jumlah_notifikasi={@jumlah_notifikasi}
+      jumlah_pesan={@jumlah_pesan}
+    >
+      <div class="mx-auto w-full max-w-5xl py-6 lg:py-8">
         <div class="max-w-2xl">
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-clay">Kolaborasi</p>
-
+          
           <h1 class="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
             Bergabung ke proyek yang sedang berjalan.
           </h1>
-
+          
           <p class="mt-3 text-ink-soft">
             Setiap peluang mencantumkan peran, keahlian yang dibutuhkan, dan komitmen
             waktu. Lamaran dibalas oleh pemilik proyek, bukan dibiarkan menggantung.
           </p>
         </div>
-
+        
         <form
           id="form-saring-peluang"
           phx-change="saring"
@@ -99,7 +107,7 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
               phx-debounce="400"
             />
           </div>
-
+          
           <div>
             <label for="saring-keahlian" class="rk-sr-only">Keahlian</label>
             <input
@@ -113,19 +121,19 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
               phx-debounce="400"
             />
           </div>
-
+          
           <div>
             <label for="saring-status-peluang" class="rk-sr-only">Status</label>
             <select id="saring-status-peluang" name="status" class="rk-select">
               <option value="open" selected={@status == "open"}>Terbuka</option>
-
+              
               <option value="closed" selected={@status == "closed"}>Ditutup</option>
             </select>
           </div>
         </form>
-
+        
         <p class="mt-4 text-xs text-ink-muted">{@total} peluang ditemukan</p>
-
+        
         <div :if={@peluang == []} class="mt-6">
           <.empty_state
             icon="handshake"
@@ -143,7 +151,7 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
             </:action>
           </.empty_state>
         </div>
-
+        
         <ul :if={@peluang != []} class="mt-6 space-y-3" role="list">
           <li :for={peluang <- @peluang} class="rk-card p-4 sm:p-5">
             <div class="flex flex-wrap items-start justify-between gap-3">
@@ -155,32 +163,32 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
                   ]}>
                     {if peluang.status == "open", do: "Terbuka", else: "Ditutup"}
                   </span>
-                  <span :if={peluang.role_title} class="rk-chip text-xs">{peluang.role_title}</span>
+                   <span :if={peluang.role_title} class="rk-chip text-xs">{peluang.role_title}</span>
                   <span :if={peluang.deadline} class="text-xs text-ink-muted">
                     Batas {RuangKaryaWeb.Components.UI.tanggal(peluang.deadline)}
                   </span>
                 </div>
-
+                
                 <h2 class="mt-2 text-base font-semibold leading-snug text-ink">
                   <.link navigate={~p"/collaborations/#{peluang.id}"} class="hover:text-accent">
                     {peluang.title}
                   </.link>
                 </h2>
-
+                
                 <p class="mt-1 text-xs text-ink-muted">
                   <.link navigate={~p"/projects/#{peluang.project.slug}"} class="hover:text-accent">
                     {peluang.project.title}
                   </.link>
                   · dibuka oleh {peluang.user.display_name}
                 </p>
-
+                
                 <p
                   :if={peluang.description}
                   class="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft"
                 >
                   {peluang.description}
                 </p>
-
+                
                 <ul :if={peluang.skills_needed} class="mt-3 flex flex-wrap gap-1.5" role="list">
                   <li
                     :for={keahlian <- RuangKarya.Collaborations.Opportunity.daftar_keahlian(peluang)}
@@ -190,7 +198,7 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
                   </li>
                 </ul>
               </div>
-
+              
               <.link
                 navigate={~p"/collaborations/#{peluang.id}"}
                 class="rk-btn rk-btn-secondary rk-btn-sm shrink-0"
@@ -200,7 +208,7 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
             </div>
           </li>
         </ul>
-
+        
         <.pagination
           page={@halaman}
           total_pages={@total_halaman}
@@ -208,7 +216,7 @@ defmodule RuangKaryaWeb.CollaborationLive.Index do
           params={%{"q" => @q, "keahlian" => @keahlian, "status" => @status}}
         />
       </div>
-    </Layouts.publik>
+    </Layouts.app>
     """
   end
 end

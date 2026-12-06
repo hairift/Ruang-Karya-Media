@@ -36,6 +36,8 @@ daftar_pengguna = [
     email: "nara@ruangkarya.id",
     username: "narapradipta",
     display_name: "Nara Pradipta",
+    avatar: "images/karya/avatar-nara.webp",
+    sampul: "images/karya/karya-poster-tipografi.webp",
     headline: "Ilustrator editorial dan perancang sampul buku",
     bio:
       "Menggambar untuk media cetak dan digital. Tertarik pada narasi visual yang tenang, " <>
@@ -54,6 +56,8 @@ daftar_pengguna = [
     email: "bagas@ruangkarya.id",
     username: "bagaspratama",
     display_name: "Bagas Pratama",
+    avatar: "images/karya/avatar-bagas.webp",
+    sampul: "images/karya/karya-meja-desainer.webp",
     headline: "Insinyur perangkat lunak, penggemar sistem yang rapi",
     bio:
       "Menulis Elixir dan TypeScript. Suka merapikan batas modul, menulis pengujian yang " <>
@@ -69,6 +73,8 @@ daftar_pengguna = [
     email: "sinta@ruangkarya.id",
     username: "sintalarasati",
     display_name: "Sinta Larasati",
+    avatar: "images/karya/avatar-sinta.webp",
+    sampul: "images/karya/karya-arsitektur-atrium.webp",
     headline: "Desainer produk untuk aplikasi kesehatan",
     bio:
       "Bekerja di persimpangan riset pengguna dan antarmuka. Percaya bahwa kejelasan " <>
@@ -84,6 +90,8 @@ daftar_pengguna = [
     email: "damar@ruangkarya.id",
     username: "damarwijaya",
     display_name: "Damar Wijaya",
+    avatar: "images/karya/avatar-damar.webp",
+    sampul: "images/karya/karya-tebing-laut.webp",
     headline: "Fotografer arsitektur dan ruang kota",
     bio:
       "Merekam bagaimana manusia menempati ruang. Sebagian besar bekerja dengan cahaya " <>
@@ -99,6 +107,8 @@ daftar_pengguna = [
     email: "soraya@ruangkarya.id",
     username: "sorayahadi",
     display_name: "Soraya Hadi",
+    avatar: "images/karya/avatar-soraya.webp",
+    sampul: "images/karya/karya-styling-makanan.webp",
     headline: "Penulis naratif dan penyunting naskah",
     bio:
       "Menulis esai tentang proses kreatif dan menyunting naskah panjang. Menyukai kalimat " <>
@@ -114,6 +124,7 @@ daftar_pengguna = [
     email: "admin@ruangkarya.id",
     username: "adminruang",
     display_name: "Administrator Ruang",
+    avatar: "images/karya/avatar-admin.webp",
     headline: "Menjaga ruang tetap layak ditinggali",
     bio: "Akun resmi untuk moderasi dan pengelolaan platform.",
     location: "Jakarta",
@@ -154,6 +165,16 @@ pengguna =
 
     Enum.each(data.keahlian, fn nama -> Profiles.add_skill(user, nama) end)
     Enum.each(data.tautan, fn tautan -> Profiles.add_link(user, tautan) end)
+
+    # Foto profil dan gambar sampul memakai berkas nyata di
+    # `priv/static/images/karya/`. Lokasi disimpan relatif terhadap akar
+    # `priv/static` sehingga bisa disajikan langsung oleh endpoint statis.
+    {:ok, _} = Profiles.update_avatar(profil, data.avatar)
+
+    case Map.get(data, :sampul) do
+      nil -> :ok
+      jalur -> {:ok, _} = Profiles.update_cover(profil, jalur)
+    end
 
     user
   end)
@@ -321,6 +342,94 @@ posting_terbuat =
   _draf
 ] = posting_terbuat
 
+# Media postingan.
+#
+# Berkas gambar yang dipakai adalah foto dan tangkapan karya nyata di
+# `priv/static/images/karya/`, bukan kotak abu-abu. Dimensi asli ikut disimpan
+# agar peramban bisa memesan ruang sebelum gambar selesai dimuat sehingga
+# tata letak tidak melompat.
+dimensi_karya = %{
+  "meja-desainer" => {1400, 933},
+  "poster-tipografi" => {1400, 933},
+  "arsitektur-atrium" => {900, 675},
+  "kamera-analog" => {900, 675},
+  "panggung-musik" => {900, 675},
+  "bunga-tunggal" => {900, 675},
+  "styling-makanan" => {900, 675},
+  "tebing-laut" => {900, 675}
+}
+
+pasang_media = fn post, kunci, teks_alt, keterangan ->
+  jalur = "images/karya/karya-#{kunci}.webp"
+  {lebar, tinggi} = Map.fetch!(dimensi_karya, kunci)
+  ukuran = File.stat!(Path.join(["priv/static", jalur])).size
+
+  {:ok, _} =
+    Posts.add_media(post, [
+      %{
+        path: jalur,
+        thumb_path: jalur,
+        content_type: "image/webp",
+        byte_size: ukuran,
+        width: lebar,
+        height: tinggi,
+        alt_text: teks_alt,
+        caption: keterangan
+      }
+    ])
+
+  post
+end
+
+pasang_media.(
+  post_sampul,
+  "poster-tipografi",
+  "Poster tipografi geometris berwarna lavender dan navy di dinding berplester",
+  "Cetakan percobaan kesebelas, dipasang di dinding studio untuk melihat skala aslinya."
+)
+
+pasang_media.(
+  post_skala,
+  "meja-desainer",
+  "Meja kayu dengan laptop menampilkan dasbor, kertas contoh warna, dan secangkir kopi",
+  "Meja kerja pagi ini: semua keputusan bentuk diuji dulu dalam abu-abu."
+)
+
+pasang_media.(
+  post_lorong,
+  "arsitektur-atrium",
+  "Pandangan ke atas melalui celah bangunan menuju langit terang",
+  "Celah atap yang membuat cahaya masuk seperti garis lurus."
+)
+
+pasang_media.(
+  post_uji,
+  "bunga-tunggal",
+  "Setangkai bunga putih di latar gelap dengan cahaya dari samping",
+  "Satu objek, satu sumber cahaya, tanpa gangguan lain."
+)
+
+pasang_media.(
+  post_komponen,
+  "kamera-analog",
+  "Tiga kamera analog dan lensa tersusun di atas meja kayu",
+  "Perangkat lama yang masih mengajari cara berpikir tentang batas."
+)
+
+pasang_media.(
+  post_bab,
+  "styling-makanan",
+  "Tangan memegang mangkuk keramik berisi air lemon di atas meja putih",
+  "Ruang kosong di sekitar objek sering kali bagian yang paling sulit ditulis."
+)
+
+pasang_media.(
+  post_umpan_desain,
+  "tebing-laut",
+  "Tebing batu menghadap laut terbuka pada pagi hari",
+  "Varian B dengan kontras rendah, dilihat dari jarak baca normal."
+)
+
 # Komentar dan balasan
 {:ok, komentar_1} =
   Posts.create_comment(bagas, post_sampul, %{
@@ -453,6 +562,21 @@ end)
     "is_public" => true,
     "looking_for_collaborators" => true
   })
+
+# Gambar sampul proyek. Berkasnya sama dengan media postingan di atas sehingga
+# tidak ada duplikasi berkas di repositori.
+Enum.each(
+  [
+    {proyek_katalog, "poster-tipografi"},
+    {proyek_papan, "meja-desainer"},
+    {proyek_panduan, "arsitektur-atrium"},
+    {proyek_ruang, "tebing-laut"}
+  ],
+  fn {proyek, kunci} ->
+    jalur = "images/karya/karya-#{kunci}.webp"
+    {:ok, _} = Projects.update_cover(proyek, jalur, jalur)
+  end
+)
 
 # Tonggak proyek
 Enum.each(

@@ -259,7 +259,7 @@ Fitur:
 - **Hitungan belum dibaca** — angka pada ikon pesan di bilah atas.
 - **Reaksi** — tekan dan tahan sebuah pesan, pilih emoji.
 - **Balas** — mengutip pesan tertentu agar konteksnya jelas.
-- **Lampiran** — gambar hingga 8 MB.
+- **Lampiran** — gambar hingga 8 MB dan dokumen (PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, CSV, ZIP) hingga 10 MB, paling banyak empat berkas per pesan. Gambar tampil langsung di percakapan, dokumen tampil sebagai kartu dengan tautan unduh dan nama berkas aslinya.
 - **Hapus pesan** — hanya untuk pesan sendiri; pesan yang dihapus menampilkan penanda, bukan hilang tanpa jejak.
 
 Pesan dari akun yang Anda blokir tidak akan sampai, dan percakapannya ditandai sebagai diblokir.
@@ -308,13 +308,15 @@ Menghapus akun tidak dapat dibatalkan. Semua kiriman, komentar, proyek, dan pesa
 
 Melaporkan konten: setiap kiriman, komentar, profil, dan pesan memiliki menu "Laporkan". Pilih alasan yang paling sesuai dan, bila perlu, tambahkan keterangan. Laporan ditinjau moderator. Pelapor tidak diberi tahu identitas peninjau, dan pihak yang dilaporkan tidak diberi tahu siapa yang melaporkan.
 
-## 13. Mengatur tampilan
+## 13. Mengatur tampilan dan bunyi
 
-RuangKarya menyediakan mode terang dan gelap. Tombol pengalih ada di bilah atas. Pilihan disimpan di peramban dan diingat pada kunjungan berikutnya.
+RuangKarya menyediakan tiga pilihan tema: **terang**, **gelap**, dan **mengikuti sistem**. Pengalih tersedia di navigasi samping pada layar lebar, di bilah atas pada layar kecil, dan juga pada halaman muka sebelum Anda masuk. Pilihan disimpan di peramban dan diingat pada kunjungan berikutnya, termasuk saat Anda keluar.
 
 ![Mode gelap](screenshots/beranda-gelap.png)
 
 Bila sistem operasi disetel mengikuti waktu (terang pada siang, gelap pada malam), RuangKarya mengikuti setelan itu pada kunjungan pertama.
+
+Di sebelah pengalih tema terdapat tombol bunyi. Bunyi antarmuka yang pendek dibunyikan saat Anda menyukai, menyimpan, mengirim, atau menerima sesuatu. Bunyi disintesis langsung oleh peramban sehingga tidak ada berkas audio yang perlu diunduh, dan tombol yang sama mematikannya bila Anda lebih suka ruang yang sunyi. Bila sistem operasi Anda meminta pengurangan gerak atau animasi, bunyi tidak dibunyikan secara bawaan.
 
 ## 14. Pintasan papan tunas
 
@@ -335,7 +337,7 @@ Setiap elemen yang dapat difokuskan memiliki garis fokus yang jelas. Bila Anda m
 Ya. Anda memegang hak atas karya yang Anda unggah. RuangKarya tidak mengklaim kepemilikan atas karya pengguna.
 
 **Berapa ukuran gambar maksimum?**
-8 MB per berkas. Gambar di atas 1600 piksel pada sisi terpanjang akan diperkecil otomatis. Format yang diterima: JPEG, PNG, WebP, GIF.
+8 MB per berkas. Gambar di atas 1600 piksel pada sisi terpanjang akan diperkecil otomatis. Format yang diterima: JPEG, PNG, dan GIF. Jenis berkas ditentukan dari isi, bukan dari ekstensi.
 
 **Mengapa gambar saya ditolak?**
 Kemungkinan berkasnya rusak, melebihi 8 MB, atau jenisnya tidak dikenali. Jenis ditentukan dari isi berkas, bukan ekstensi. Mengganti nama `dokumen.pdf` menjadi `gambar.png` tidak akan lolos.

@@ -2,25 +2,51 @@
 //
 // Berkas ini sengaja kecil: sebagian besar interaksi sudah ditangani LiveView.
 // Yang tersisa hanyalah hal yang memang hanya tersedia di peramban, yaitu papan
-// klip, penggulungan otomatis, pratinjau berkas, dan penghitung karakter.
+// klip, penggulungan otomatis, pratinjau berkas, penghitung karakter, dan bunyi
+// umpan balik.
+
+import {bunyi, pasangUmpanBunyi} from "./bunyi"
 
 /**
  * Menyalin tautan ke papan klip lalu menampilkan pemberitahuan singkat.
  *
  * Dipicu oleh `push_event(socket, "salin_tautan", %{tautan: url})` dari server.
+ * Pada perangkat sentuh yang mendukung Web Share API, lembar berbagi sistem
+ * dipakai lebih dahulu karena di sanalah pengguna biasanya membagikan tautan.
  */
 const SalinTautan = {
   mounted() {
-    this.handleEvent("salin_tautan", ({tautan}) => {
-      const berhasil = () => tampilkanPesan("Tautan disalin ke papan klip.")
-
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(tautan).then(berhasil).catch(() => cadangan(tautan))
-      } else {
-        cadangan(tautan)
-      }
-    })
+    this.handleEvent("salin_tautan", ({tautan}) => this.bagikan(tautan))
   },
+  bagikan(tautan) {
+    const sentuh = window.matchMedia("(pointer: coarse)").matches
+
+    if (sentuh && navigator.share) {
+      navigator
+        .share({title: document.title, url: tautan})
+        .catch((galat) => {
+          // Pengguna menutup lembar berbagi: bukan kesalahan.
+          if (galat && galat.name === "AbortError") return
+          salin(tautan)
+        })
+      return
+    }
+
+    salin(tautan)
+  },
+}
+
+function salin(tautan) {
+  const berhasil = () => {
+    bunyi("simpan")
+    tampilkanPesan("Tautan disalin ke papan klip.")
+  }
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(tautan).then(berhasil).catch(() => cadangan(tautan))
+  } else {
+    cadangan(tautan)
+  }
 }
 
 // Cadangan untuk peramban tanpa izin papan klip: memakai kolom teks sementara.
@@ -43,7 +69,7 @@ function cadangan(teks) {
   }
 }
 
-function tampilkanPesan(teks) {
+export function tampilkanPesan(teks) {
   const lama = document.getElementById("rk-toast")
   if (lama) lama.remove()
 
@@ -78,13 +104,13 @@ function tampilkanPesan(teks) {
 const GulirKeBawah = {
   mounted() {
     this.gulir(true)
+    pasangUmpanBunyi()
   },
   updated() {
     this.gulir(false)
   },
   gulir(paksa) {
-    const dekatBawah =
-      this.el.scrollHeight - this.el.scrollTop - this.el.clientHeight < 160
+    const dekatBawah = this.el.scrollHeight - this.el.scrollTop - this.el.clientHeight < 160
 
     if (paksa || dekatBawah) {
       this.el.scrollTop = this.el.scrollHeight
@@ -127,7 +153,8 @@ const PratinjauGambar = {
       img.loading = "lazy"
 
       const bingkai = document.createElement("div")
-      bingkai.className = "aspect-square overflow-hidden rounded-[var(--radius-field)] bg-surface-2"
+      bingkai.className =
+        "aspect-square overflow-hidden rounded-[var(--radius-field)] bg-surface-2"
       bingkai.appendChild(img)
       this.wadah.appendChild(bingkai)
     })
@@ -150,7 +177,9 @@ const HitungKarakter = {
     if (!this.keluaran) return
     const maks = Number(this.el.getAttribute("maxlength") || 0)
     const sisa = maks - this.el.value.length
-    this.keluaran.textContent = maks ? `${this.el.value.length}/${maks}` : String(this.el.value.length)
+    this.keluaran.textContent = maks
+      ? `${this.el.value.length}/${maks}`
+      : String(this.el.value.length)
     this.keluaran.dataset.penuh = sisa <= 0 ? "true" : "false"
   },
 }

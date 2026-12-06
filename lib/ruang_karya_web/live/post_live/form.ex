@@ -292,7 +292,6 @@ defmodule RuangKaryaWeb.PostLive.Form do
                 type="button"
                 phx-click="cancel-upload"
                 phx-value-ref={entry.ref}
-                phx-target={@myself}
                 class="ml-auto font-medium text-[var(--rk-danger)]"
                 aria-label={"Batalkan unggahan " <> entry.client_name}
               >

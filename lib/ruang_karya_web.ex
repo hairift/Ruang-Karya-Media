@@ -17,7 +17,8 @@ defmodule RuangKaryaWeb do
   those modules here.
   """
 
-  def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
+  # `uploads` ikut disajikan karena berisi berkas yang diunggah pengguna.
+  def static_paths, do: ~w(assets fonts images uploads favicon.ico robots.txt)
 
   def router do
     quote do

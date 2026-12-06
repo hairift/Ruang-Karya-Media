@@ -21,7 +21,9 @@ defmodule RuangKaryaWeb.SearchLive.Index do
   ]
 
   @impl true
-  def mount(_params, _session, socket), do: {:ok, assign(socket, :tab_daftar, @tab)}
+  def mount(_params, _session, socket) do
+    {:ok, assign(socket, tab_daftar: @tab, page_title: "Pencarian")}
+  end
 
   @impl true
   def handle_params(params, _uri, socket) do
@@ -82,6 +84,7 @@ defmodule RuangKaryaWeb.SearchLive.Index do
             <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted">
               <.icon name="search" class="size-4" />
             </span>
+
             <input
               id="pencarian"
               type="search"
@@ -101,7 +104,6 @@ defmodule RuangKaryaWeb.SearchLive.Index do
             {label, alamat_cari(@q, kunci), @tab == kunci}
           end)
         } />
-
         <div :if={@q == ""}>
           <.empty_state
             icon="search"
@@ -135,6 +137,7 @@ defmodule RuangKaryaWeb.SearchLive.Index do
             >
               Kreator
             </h2>
+
             <ul
               class="mt-3 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface"
               role="list"
@@ -148,6 +151,7 @@ defmodule RuangKaryaWeb.SearchLive.Index do
                   >
                     {pengguna.display_name}
                   </.link>
+
                   <p class="truncate text-xs text-ink-muted">@{pengguna.username}</p>
                 </div>
               </li>
@@ -164,6 +168,7 @@ defmodule RuangKaryaWeb.SearchLive.Index do
             >
               Proyek
             </h2>
+
             <div class="mt-3 grid gap-4 sm:grid-cols-2">
               <.kartu_proyek :for={proyek <- @hasil.proyek} project={proyek} />
             </div>
@@ -179,6 +184,7 @@ defmodule RuangKaryaWeb.SearchLive.Index do
             >
               Postingan
             </h2>
+
             <div class="mt-3 space-y-4">
               <.kartu_postingan
                 :for={post <- @hasil.postingan}
@@ -195,6 +201,7 @@ defmodule RuangKaryaWeb.SearchLive.Index do
             <h2 id="hasil-tagar" class="text-sm font-semibold uppercase tracking-wider text-ink-muted">
               Tagar
             </h2>
+
             <div class="mt-3 flex flex-wrap gap-2">
               <.link
                 :for={tagar <- @hasil.tagar}

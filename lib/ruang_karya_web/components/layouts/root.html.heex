@@ -21,12 +21,29 @@
           "Ruang untuk membagikan karya, membangun portofolio, dan berkolaborasi."
       }
     /> <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href={~p"/images/favicon.svg"} type="image/svg+xml" />
-    <link rel="apple-touch-icon" href={~p"/images/favicon.svg"} /> <.live_title
-      default="RUANGKARYA"
-      suffix=" · RUANGKARYA"
-      phx-no-format
-    >{assigns[:page_title]}</.live_title>
+    <link rel="icon" type="image/png" sizes="32x32" href={~p"/images/favicon-32.png"} />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href={~p"/images/logo-terang-64.png"}
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href={~p"/images/logo-gelap-64.png"}
+      media="(prefers-color-scheme: dark)"
+    />
+    <link rel="apple-touch-icon" sizes="180x180" href={~p"/images/apple-touch-icon.png"} />
+    <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121826" media="(prefers-color-scheme: dark)" />
+    <%!--
+      Judul dokumen disusun di satu tempat. Bila halaman tidak menyetel
+      `page_title`, yang tampil hanya nama produk — tidak ada akhiran ganda.
+    --%>
+    <.live_title default="RUANGKARYA" phx-no-format>{judul_dokumen(assigns[:page_title])}</.live_title>
     <link
       phx-track-static
       rel="preload"

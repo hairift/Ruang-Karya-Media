@@ -17,6 +17,8 @@ defmodule RuangKaryaWeb.ProfileLive.Edit do
 
   @impl true
   def mount(_params, _session, socket) do
+    socket = assign(socket, :page_title, "Sunting profil")
+
     user = socket.assigns.current_scope.user
     profil = Profiles.get_or_create_profile(user)
 
@@ -32,12 +34,16 @@ defmodule RuangKaryaWeb.ProfileLive.Edit do
      |> allow_upload(:avatar,
        accept: Media.ekstensi_diterima(),
        max_entries: 1,
-       max_file_size: Media.ukuran_maksimal()
+       max_file_size: Media.ukuran_maksimal(),
+       auto_upload: true,
+       progress: &progres_unggah/3
      )
      |> allow_upload(:sampul,
        accept: Media.ekstensi_diterima(),
        max_entries: 1,
-       max_file_size: Media.ukuran_maksimal()
+       max_file_size: Media.ukuran_maksimal(),
+       auto_upload: true,
+       progress: &progres_unggah/3
      )}
   end
 
@@ -52,19 +58,30 @@ defmodule RuangKaryaWeb.ProfileLive.Edit do
   end
 
   def handle_event("simpan", %{"profile" => params}, socket) do
-    with {:ok, profil} <- Profiles.update_profile(socket.assigns.profil, params) do
-      profil = simpan_gambar(socket, profil)
+    case Profiles.update_profile(socket.assigns.profil, params) do
+      {:ok, profil} ->
+        {:noreply,
+         socket
+         |> assign(:profil, profil)
+         |> put_flash(:info, "Profil diperbarui.")
+         |> push_navigate(to: ~p"/u/#{socket.assigns.user.username}")}
 
-      {:noreply,
-       socket
-       |> assign(:profil, profil)
-       |> put_flash(:info, "Profil diperbarui.")
-       |> push_navigate(to: ~p"/u/#{socket.assigns.user.username}")}
-    else
       {:error, changeset} ->
         {:noreply, assign(socket, :form, to_form(changeset, as: "profile"))}
     end
   end
+
+  @doc """
+  Menyimpan avatar dan sampul begitu berkas dipilih.
+
+  Unggahan sengaja tidak menunggu tombol simpan pada formulir teks: pengguna
+  melihat hasilnya langsung, dan tidak kehilangan gambar bila menutup halaman
+  tanpa menekan simpan.
+  """
+  # Berkas langsung diunggah begitu dipilih (`auto_upload: true`). Perubahan
+  # formulir hanya menandai bahwa unggahan dimulai; penyimpanan dilakukan pada
+  # laporan progres ketika berkas benar-benar selesai diterima.
+  def handle_event("unggah_gambar", _params, socket), do: {:noreply, socket}
 
   def handle_event("hapus_avatar", _params, socket) do
     {:ok, profil} = Profiles.update_avatar(socket.assigns.profil, nil)
@@ -123,8 +140,19 @@ defmodule RuangKaryaWeb.ProfileLive.Edit do
     {:noreply, assign(socket, :tautan, Profiles.list_links(socket.assigns.user.id))}
   end
 
-  defp simpan_gambar(socket, profil) do
-    avatar =
+  # Berkas disimpan tepat ketika unggahan selesai, bukan saat berkas dipilih.
+  # Tanpa langkah ini berkas hanya singgah di berkas sementara dan tidak pernah
+  # tercatat pada profil.
+  defp progres_unggah(:avatar, entri, socket) do
+    if entri.done?, do: {:noreply, simpan_avatar(socket)}, else: {:noreply, socket}
+  end
+
+  defp progres_unggah(:sampul, entri, socket) do
+    if entri.done?, do: {:noreply, simpan_sampul(socket)}, else: {:noreply, socket}
+  end
+
+  defp simpan_avatar(socket) do
+    hasil =
       consume_uploaded_entries(socket, :avatar, fn %{path: path}, entry ->
         unggahan = %Plug.Upload{
           path: path,
@@ -138,17 +166,27 @@ defmodule RuangKaryaWeb.ProfileLive.Edit do
         end
       end)
 
-    profil =
-      case avatar do
-        [path | _] ->
-          {:ok, profil} = Profiles.update_avatar(profil, path)
-          profil
+    case hasil do
+      [path | _] ->
+        Media.hapus(socket.assigns.profil.avatar_path)
 
-        _ ->
-          profil
-      end
+        case Profiles.update_avatar(socket.assigns.profil, path) do
+          {:ok, profil} ->
+            socket
+            |> assign(:profil, profil)
+            |> put_flash(:info, "Avatar diperbarui.")
 
-    sampul =
+          {:error, _} ->
+            put_flash(socket, :error, "Avatar gagal disimpan.")
+        end
+
+      _ ->
+        socket
+    end
+  end
+
+  defp simpan_sampul(socket) do
+    hasil =
       consume_uploaded_entries(socket, :sampul, fn %{path: path}, entry ->
         unggahan = %Plug.Upload{
           path: path,
@@ -162,13 +200,22 @@ defmodule RuangKaryaWeb.ProfileLive.Edit do
         end
       end)
 
-    case sampul do
+    case hasil do
       [path | _] ->
-        {:ok, profil} = Profiles.update_cover(profil, path)
-        profil
+        Media.hapus(socket.assigns.profil.cover_path)
+
+        case Profiles.update_cover(socket.assigns.profil, path) do
+          {:ok, profil} ->
+            socket
+            |> assign(:profil, profil)
+            |> put_flash(:info, "Sampul diperbarui.")
+
+          {:error, _} ->
+            put_flash(socket, :error, "Sampul gagal disimpan.")
+        end
 
       _ ->
-        profil
+        socket
     end
   end
 
@@ -191,9 +238,18 @@ defmodule RuangKaryaWeb.ProfileLive.Edit do
             Lihat profil
           </.link>
         </div>
-        <%!-- Gambar profil --%>
-        <section class="rk-card space-y-4 p-4 sm:p-5" aria-labelledby="judul-gambar">
-          <h2 id="judul-gambar" class="text-base font-semibold text-ink">Foto dan sampul</h2>
+        <%!-- Gambar profil. Formulir tersendiri agar unggahan langsung tersimpan. --%>
+        <form
+          id="gambar_form"
+          phx-change="unggah_gambar"
+          class="rk-card space-y-4 p-4 sm:p-5"
+          aria-labelledby="judul-gambar"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <h2 id="judul-gambar" class="text-base font-semibold text-ink">Foto dan sampul</h2>
+
+            <p class="text-xs text-ink-muted">Tersimpan otomatis setelah dipilih</p>
+          </div>
 
           <div class="flex flex-wrap items-start gap-5">
             <div class="space-y-2">
@@ -266,7 +322,7 @@ defmodule RuangKaryaWeb.ProfileLive.Edit do
               </p>
             </div>
           </div>
-        </section>
+        </form>
         <%!-- Data profil --%>
         <.form
           for={@form}

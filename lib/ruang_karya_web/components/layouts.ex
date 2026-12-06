@@ -2,9 +2,16 @@ defmodule RuangKaryaWeb.Layouts do
   @moduledoc """
   Tata letak halaman RUANGKARYA.
 
-  Tersedia dua tata letak: `app/1` untuk halaman di dalam aplikasi dengan
-  navigasi samping, dan `publik/1` untuk halaman yang dapat diakses tanpa
-  masuk. Keduanya berbagi komponen pesan kilat dan pengalih tema.
+  Ada tiga tata letak:
+
+    * `app/1` — kerangka adaptif. Pengguna yang sudah masuk melihat navigasi
+      samping penuh; tamu melihat bilah atas dengan tombol masuk dan daftar.
+      Perbedaan ini disengaja agar status sesi selalu terlihat jelas.
+    * `publik/1` — halaman pemasaran dan autentikasi yang dirender controller.
+    * `root/1` — kerangka HTML, diisi otomatis oleh Phoenix.
+
+  Keduanya menyertakan pengalih tema sehingga mode terang dan gelap dapat
+  diubah dari halaman mana pun, termasuk halaman muka.
   """
 
   use RuangKaryaWeb, :html
@@ -12,6 +19,17 @@ defmodule RuangKaryaWeb.Layouts do
   import RuangKaryaWeb.Components.UI, only: [avatar: 1]
 
   embed_templates "layouts/*"
+
+  @doc """
+  Menyusun judul dokumen dari `page_title`.
+
+  Akhiran nama produk hanya ditambahkan bila halaman benar-benar menyetel
+  judulnya sendiri, sehingga tidak pernah muncul "RUANGKARYA · RUANGKARYA".
+  """
+  def judul_dokumen(nil), do: "RUANGKARYA"
+  def judul_dokumen(""), do: "RUANGKARYA"
+  def judul_dokumen(judul) when is_binary(judul), do: judul <> " · RUANGKARYA"
+  def judul_dokumen(_), do: "RUANGKARYA"
 
   @navigasi_utama [
     {:beranda, "Beranda", "/feed", "home"},
@@ -26,6 +44,13 @@ defmodule RuangKaryaWeb.Layouts do
     {:simpanan, "Simpanan", "/bookmarks", "bookmark"}
   ]
 
+  @navigasi_tamu [
+    {:jelajah, "Jelajah", "/explore", "compass"},
+    {:proyek, "Proyek", "/projects", "folder-open"},
+    {:kolaborasi, "Kolaborasi", "/collaborations", "handshake"},
+    {:umpan_balik, "Umpan balik", "/feedback", "message-square-quote"}
+  ]
+
   attr :flash, :map, required: true
   attr :current_scope, :map, default: nil
   attr :halaman_aktif, :atom, default: nil
@@ -36,7 +61,13 @@ defmodule RuangKaryaWeb.Layouts do
   slot :inner_block, required: true
   slot :rail
 
-  @doc "Tata letak utama aplikasi dengan navigasi samping dan navigasi bawah."
+  @doc """
+  Tata letak utama aplikasi.
+
+  Menampilkan navigasi samping untuk pengguna yang sudah masuk, dan bilah atas
+  ringkas untuk tamu. Keduanya memakai wadah konten yang sama sehingga halaman
+  tidak berubah tata letak saat sesi berubah.
+  """
   def app(assigns) do
     assigns =
       assigns
@@ -45,7 +76,53 @@ defmodule RuangKaryaWeb.Layouts do
       |> assign(:jumlah_pesan, assigns[:jumlah_pesan] || 0)
       |> assign(:navigasi_utama, @navigasi_utama)
       |> assign(:navigasi_pribadi, @navigasi_pribadi)
+      |> assign(:navigasi_tamu, @navigasi_tamu)
 
+    ~H"""
+    <div id="kerangka-aplikasi" phx-hook="SalinTautan" class="min-h-dvh">
+      <.shell_anggota
+        :if={@pengguna}
+        flash={@flash}
+        pengguna={@pengguna}
+        halaman_aktif={@halaman_aktif}
+        judul_halaman={@judul_halaman}
+        lebar={@lebar}
+        jumlah_notifikasi={@jumlah_notifikasi}
+        jumlah_pesan={@jumlah_pesan}
+        navigasi_utama={@navigasi_utama}
+        navigasi_pribadi={@navigasi_pribadi}
+      >
+        {render_slot(@inner_block)}
+      </.shell_anggota>
+
+      <.shell_tamu
+        :if={!@pengguna}
+        flash={@flash}
+        halaman_aktif={@halaman_aktif}
+        judul_halaman={@judul_halaman}
+        lebar={@lebar}
+        navigasi_tamu={@navigasi_tamu}
+      >
+        {render_slot(@inner_block)}
+      </.shell_tamu>
+    </div>
+
+    <.flash_group flash={@flash} />
+    """
+  end
+
+  attr :flash, :map, required: true
+  attr :pengguna, :map, required: true
+  attr :halaman_aktif, :atom, default: nil
+  attr :judul_halaman, :string, default: nil
+  attr :lebar, :string, default: "sempit"
+  attr :jumlah_notifikasi, :integer, default: 0
+  attr :jumlah_pesan, :integer, default: 0
+  attr :navigasi_utama, :list, required: true
+  attr :navigasi_pribadi, :list, required: true
+  slot :inner_block, required: true
+
+  defp shell_anggota(assigns) do
     ~H"""
     <div class="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
       <aside class="sticky top-0 hidden h-dvh flex-col border-r border-line bg-surface/70 px-3 py-5 lg:flex">
@@ -76,9 +153,18 @@ defmodule RuangKaryaWeb.Layouts do
           />
         </nav>
 
+        <div class="mt-3">
+          <.link navigate={~p"/posts/new"} class="rk-btn rk-btn-primary w-full">
+            <RuangKaryaWeb.Components.Icon.icon name="plus" class="size-4" /> Buat karya
+          </.link>
+        </div>
+
         <div class="mt-auto flex flex-col gap-3 pt-6">
-          <.tombol_tema />
-          <.menu_pengguna :if={@pengguna} pengguna={@pengguna} />
+          <div class="flex items-center gap-2">
+            <.tombol_tema />
+            <.tombol_bunyi />
+          </div>
+          <.menu_pengguna pengguna={@pengguna} />
         </div>
       </aside>
 
@@ -86,13 +172,17 @@ defmodule RuangKaryaWeb.Layouts do
         <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-canvas/90 px-4 py-3 backdrop-blur lg:hidden">
           <.logo kompak />
           <div class="ml-auto flex items-center gap-1">
+            <.tombol_tema ringkas />
             <.link navigate={~p"/search"} class="rk-btn rk-btn-ghost rk-btn-icon" aria-label="Cari">
               <RuangKaryaWeb.Components.Icon.icon name="search" class="size-5" />
             </.link>
             <.link
               navigate={~p"/notifications"}
               class="rk-btn rk-btn-ghost rk-btn-icon relative"
-              aria-label={"Notifikasi" <> if(@jumlah_notifikasi > 0, do: " (#{@jumlah_notifikasi} belum dibaca)", else: "")}
+              aria-label={
+                "Notifikasi" <>
+                  if(@jumlah_notifikasi > 0, do: " (#{@jumlah_notifikasi} belum dibaca)", else: "")
+              }
             >
               <RuangKaryaWeb.Components.Icon.icon name="bell" class="size-5" />
               <span
@@ -153,7 +243,6 @@ defmodule RuangKaryaWeb.Layouts do
             lencana={@jumlah_pesan}
           />
           <.tautan_bawah
-            :if={@pengguna}
             kunci={:profil}
             path={~p"/u/#{@pengguna.username}"}
             label="Profil"
@@ -163,8 +252,90 @@ defmodule RuangKaryaWeb.Layouts do
         </nav>
       </div>
     </div>
+    """
+  end
 
-    <.flash_group flash={@flash} />
+  attr :flash, :map, required: true
+  attr :halaman_aktif, :atom, default: nil
+  attr :judul_halaman, :string, default: nil
+  attr :lebar, :string, default: "sempit"
+  attr :navigasi_tamu, :list, required: true
+  slot :inner_block, required: true
+
+  defp shell_tamu(assigns) do
+    ~H"""
+    <div class="flex min-h-dvh flex-col">
+      <header class="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur">
+        <div class="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
+          <.logo />
+
+          <nav class="ml-6 hidden items-center gap-1 md:flex" aria-label="Navigasi publik">
+            <.link
+              :for={{kunci, label, path, _ikon} <- @navigasi_tamu}
+              navigate={path}
+              class={[
+                "rounded-[var(--radius-field)] px-3 py-1.5 text-sm font-medium transition-colors",
+                if(@halaman_aktif == kunci,
+                  do: "bg-surface-2 text-ink",
+                  else: "text-ink-muted hover:text-ink"
+                )
+              ]}
+              aria-current={@halaman_aktif == kunci && "page"}
+            >
+              {label}
+            </.link>
+          </nav>
+
+          <div class="ml-auto flex items-center gap-1.5">
+            <.tombol_tema ringkas />
+            <.link navigate={~p"/users/log-in"} class="rk-btn rk-btn-ghost rk-btn-sm">Masuk</.link>
+            <.link navigate={~p"/users/register"} class="rk-btn rk-btn-primary rk-btn-sm">
+              Daftar
+            </.link>
+          </div>
+        </div>
+      </header>
+
+      <div
+        class="flex items-center gap-2 border-b border-line bg-accent-soft/60 px-4 py-2 text-xs text-ink-soft sm:px-6"
+        role="status"
+      >
+        <RuangKaryaWeb.Components.Icon.icon name="info" class="size-3.5 shrink-0 text-accent" />
+        <p>
+          Anda menjelajah sebagai tamu.
+          <.link navigate={~p"/users/log-in"} class="font-semibold text-accent hover:underline">
+            Masuk
+          </.link>
+          untuk menyukai, menyimpan, dan ikut berdiskusi.
+        </p>
+      </div>
+
+      <main id="konten-utama" class="flex-1 px-4 pb-16 pt-5 sm:px-6 lg:px-8 lg:pt-8">
+        <div class={[
+          "mx-auto w-full",
+          @lebar == "sempit" && "max-w-2xl",
+          @lebar == "lebar" && "max-w-5xl",
+          @lebar == "penuh" && "max-w-7xl"
+        ]}>
+          <h1 :if={@judul_halaman} class="sr-only">{@judul_halaman}</h1>
+          {render_slot(@inner_block)}
+        </div>
+      </main>
+
+      <nav
+        class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-line bg-surface px-2 pb-[env(safe-area-inset-bottom)] pt-1.5 md:hidden"
+        aria-label="Navigasi bawah tamu"
+      >
+        <.tautan_bawah
+          :for={{kunci, label, path, ikon} <- @navigasi_tamu}
+          kunci={kunci}
+          path={path}
+          label={label}
+          ikon={ikon}
+          aktif={@halaman_aktif}
+        />
+      </nav>
+    </div>
     """
   end
 
@@ -189,11 +360,16 @@ defmodule RuangKaryaWeb.Layouts do
             <.link navigate={~p"/about"} class="rk-btn rk-btn-ghost rk-btn-sm hidden sm:inline-flex">
               Tentang
             </.link>
+            <.tombol_tema ringkas />
             <%= if @pengguna do %>
-              <.link navigate={~p"/feed"} class="rk-btn rk-btn-primary rk-btn-sm">Buka Beranda</.link>
+              <.link navigate={~p"/feed"} class="rk-btn rk-btn-primary rk-btn-sm">
+                Buka Beranda
+              </.link>
             <% else %>
               <.link navigate={~p"/users/log-in"} class="rk-btn rk-btn-ghost rk-btn-sm">Masuk</.link>
-              <.link navigate={~p"/users/register"} class="rk-btn rk-btn-primary rk-btn-sm">Daftar</.link>
+              <.link navigate={~p"/users/register"} class="rk-btn rk-btn-primary rk-btn-sm">
+                Daftar
+              </.link>
             <% end %>
           </nav>
         </div>
@@ -233,16 +409,29 @@ defmodule RuangKaryaWeb.Layouts do
     ~H"""
     <.link
       navigate={if @kompak, do: ~p"/feed", else: ~p"/"}
-      class="flex items-center gap-2.5 rounded-[var(--radius-field)] px-2 py-1"
+      class="flex items-center gap-2.5 rounded-[var(--radius-field)] px-1 py-1"
       aria-label="RUANGKARYA, ke beranda"
     >
-      <span class="flex size-9 items-center justify-center rounded-[0.6rem] bg-[var(--rk-navy)] text-[0.8125rem] font-bold tracking-tight text-[#f5f3ee]">
-        RK
-      </span>
+      <img
+        src={~p"/images/logo-terang-128.png"}
+        alt=""
+        width="36"
+        height="36"
+        class="size-9 rounded-[0.6rem] dark:hidden"
+      />
+      <img
+        src={~p"/images/logo-gelap-128.png"}
+        alt=""
+        width="36"
+        height="36"
+        class="hidden size-9 rounded-[0.6rem] dark:block"
+      />
       <span :if={!@kompak} class="flex flex-col leading-none">
-        <span class="font-display text-[1.0625rem] font-semibold tracking-tight text-ink">RUANGKARYA</span>
+        <span class="font-display text-[1.0625rem] font-semibold tracking-tight text-ink">
+          RUANG<span class="text-accent">KARYA</span>
+        </span>
         <span class="mt-0.5 text-[0.625rem] uppercase tracking-[0.16em] text-ink-muted">
-          Ruang untuk berkarya
+          Your Space to Create
         </span>
       </span>
     </.link>
@@ -258,11 +447,7 @@ defmodule RuangKaryaWeb.Layouts do
 
   defp tautan_nav(assigns) do
     ~H"""
-    <.link
-      navigate={@path}
-      class="rk-nav-link"
-      aria-current={@aktif == @kunci && "page"}
-    >
+    <.link navigate={@path} class="rk-nav-link" aria-current={@aktif == @kunci && "page"}>
       <RuangKaryaWeb.Components.Icon.icon name={@ikon} class="size-[1.125rem] shrink-0" />
       <span>{@label}</span>
       <span
@@ -287,7 +472,7 @@ defmodule RuangKaryaWeb.Layouts do
     <.link
       navigate={@path}
       class={[
-        "relative flex min-w-16 flex-col items-center gap-0.5 rounded-[var(--radius-field)] px-2 py-1.5 text-[0.6875rem] font-medium",
+        "relative flex min-w-14 flex-col items-center gap-0.5 rounded-[var(--radius-field)] px-2 py-1.5 text-[0.6875rem] font-medium",
         if(@aktif == @kunci, do: "text-accent", else: "text-ink-muted")
       ]}
       aria-current={@aktif == @kunci && "page"}
@@ -315,7 +500,9 @@ defmodule RuangKaryaWeb.Layouts do
       <summary class="flex cursor-pointer list-none items-center gap-2.5 rounded-[var(--radius-field)] px-2 py-1.5 hover:bg-surface-2">
         <.avatar user={@pengguna} size="sm" />
         <span class="min-w-0 flex-1">
-          <span class="block truncate text-sm font-semibold text-ink">{@pengguna.display_name}</span>
+          <span class="block truncate text-sm font-semibold text-ink">
+            {@pengguna.display_name}
+          </span>
           <span class="block truncate text-xs text-ink-muted">@{@pengguna.username}</span>
         </span>
         <RuangKaryaWeb.Components.Icon.icon name="chevron-up" class="size-4 text-ink-muted" />
@@ -349,45 +536,77 @@ defmodule RuangKaryaWeb.Layouts do
 
   @doc """
   Pengalih tema terang, gelap, dan mengikuti sistem.
+
+  Pilihan disimpan di peramban sehingga berlaku juga pada halaman muka yang
+  dirender controller. Atribut `aria-pressed` diisi oleh skrip kecil di
+  `assets/js/app.js` agar tombol yang aktif selalu terbaca pembaca layar.
   """
+  attr :ringkas, :boolean, default: false
+  # Komponen ini tampil lebih dari sekali pada satu halaman (navigasi samping
+  # dan bilah atas layar kecil), sehingga penanda id harus unik per pemakaian.
+  # Tanpa id, `aria-label` pada grup sudah cukup untuk pembaca layar.
+  attr :id, :string, default: nil
+
   def tombol_tema(assigns) do
     ~H"""
     <div
-      class="flex items-center gap-0.5 rounded-full border border-line bg-surface p-0.5"
+      id={@id}
+      class={[
+        "flex items-center gap-0.5 rounded-full border border-line bg-surface p-0.5",
+        @ringkas && "scale-95"
+      ]}
       role="group"
       aria-label="Pilih tema tampilan"
     >
       <button
+        :for={
+          {nilai, ikon, label} <- [
+            {"light", "sun", "Tema terang"},
+            {"dark", "moon", "Tema gelap"},
+            {"system", "monitor", "Ikuti tema sistem"}
+          ]
+        }
         type="button"
-        class="flex size-7 items-center justify-center rounded-full text-ink-muted hover:text-ink"
-        phx-click={Phoenix.LiveView.JS.dispatch("phx:set-theme")}
-        data-phx-theme="light"
-        aria-label="Tema terang"
-        title="Tema terang"
+        class="flex size-7 items-center justify-center rounded-full text-ink-muted transition-colors hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent"
+        data-phx-theme={nilai}
+        data-tema-pilihan={nilai}
+        aria-label={label}
+        title={label}
+        aria-pressed="false"
       >
-        <RuangKaryaWeb.Components.Icon.icon name="sun" class="size-4" />
-      </button>
-      <button
-        type="button"
-        class="flex size-7 items-center justify-center rounded-full text-ink-muted hover:text-ink"
-        phx-click={Phoenix.LiveView.JS.dispatch("phx:set-theme")}
-        data-phx-theme="dark"
-        aria-label="Tema gelap"
-        title="Tema gelap"
-      >
-        <RuangKaryaWeb.Components.Icon.icon name="moon" class="size-4" />
-      </button>
-      <button
-        type="button"
-        class="flex size-7 items-center justify-center rounded-full text-ink-muted hover:text-ink"
-        phx-click={Phoenix.LiveView.JS.dispatch("phx:set-theme")}
-        data-phx-theme="system"
-        aria-label="Ikuti tema sistem"
-        title="Ikuti tema sistem"
-      >
-        <RuangKaryaWeb.Components.Icon.icon name="monitor" class="size-4" />
+        <RuangKaryaWeb.Components.Icon.icon name={ikon} class="size-4" />
       </button>
     </div>
+    """
+  end
+
+  @doc """
+  Tombol untuk menyalakan atau mematikan bunyi antarmuka.
+
+  Status tombol dikelola `assets/js/bunyi.js` dan disimpan di peramban. Atribut
+  `aria-pressed` diisi skrip tersebut agar pembaca layar menyebutkan keadaan
+  yang sebenarnya.
+  """
+  def tombol_bunyi(assigns) do
+    ~H"""
+    <button
+      type="button"
+      data-bunyi-toggle
+      data-aktif="true"
+      aria-pressed="true"
+      aria-label="Matikan bunyi antarmuka"
+      title="Matikan bunyi antarmuka"
+      class="group flex size-8 items-center justify-center rounded-full border border-line bg-surface text-ink-muted transition-colors hover:text-ink"
+    >
+      <RuangKaryaWeb.Components.Icon.icon
+        name="volume-2"
+        class="size-4 group-data-[aktif=false]:hidden"
+      />
+      <RuangKaryaWeb.Components.Icon.icon
+        name="volume-x"
+        class="hidden size-4 group-data-[aktif=false]:block"
+      />
+    </button>
     """
   end
 end

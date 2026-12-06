@@ -29,6 +29,8 @@ defmodule RuangKaryaWeb.FeedLive.Index do
 
   @impl true
   def mount(_params, _session, socket) do
+    socket = assign(socket, :page_title, "Beranda")
+
     {:ok, assign(socket, :tab_daftar, @tab)}
   end
 
@@ -163,8 +165,9 @@ defmodule RuangKaryaWeb.FeedLive.Index do
       jumlah_pesan={@jumlah_pesan}
     >
       <div class="space-y-5">
-        <%!-- Penyusun postingan ringkas --%>
+        <%!-- Penyusun postingan ringkas. Tamu diarahkan mendaftar lebih dahulu. --%>
         <.link
+          :if={@current_scope.user}
           navigate={~p"/posts/new"}
           class="rk-card flex items-center gap-3 p-4 text-left hover:border-line-strong"
         >
@@ -172,11 +175,22 @@ defmodule RuangKaryaWeb.FeedLive.Index do
           <span class="flex-1 text-sm text-ink-muted">
             Bagikan karya, proses, atau minta umpan balik...
           </span>
+
           <span class="rk-btn rk-btn-primary rk-btn-sm">
             <.icon name="plus" class="size-4" /> Tulis
           </span>
         </.link>
 
+        <div :if={!@current_scope.user} class="rk-card flex flex-wrap items-center gap-3 p-4">
+          <span class="flex size-9 items-center justify-center rounded-full bg-accent-soft text-accent">
+            <.icon name="sparkles" class="size-4" />
+          </span>
+
+          <p class="min-w-0 flex-1 text-sm text-ink-soft">
+            Masuk untuk menerbitkan karya dan ikut berdiskusi di tagar ini.
+          </p>
+          <.link navigate={~p"/users/log-in"} class="rk-btn rk-btn-primary rk-btn-sm">Masuk</.link>
+        </div>
         <%!-- Tab umpan --%>
         <div :if={@live_action == :index}>
           <div class="flex flex-wrap items-center gap-2 border-b border-line pb-2">
@@ -218,10 +232,10 @@ defmodule RuangKaryaWeb.FeedLive.Index do
         <div class="flex items-baseline justify-between gap-3">
           <div>
             <h2 class="text-base font-semibold text-ink">{@judul}</h2>
+
             <p class="mt-0.5 text-xs text-ink-muted">{@subjudul}</p>
           </div>
         </div>
-
         <%!-- Daftar postingan --%>
         <div :if={@posts == []}>
           <.empty_state

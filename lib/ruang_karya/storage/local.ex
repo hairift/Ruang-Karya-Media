@@ -83,7 +83,10 @@ defmodule RuangKarya.Storage.Local do
     |> String.replace(~r/[^A-Za-z0-9]/, "")
   end
 
-  @ekstensi_diizinkan ~w(.jpg .jpeg .png .gif)
+  # Ekstensi yang boleh disimpan. Daftar ini sengaja eksplisit: berkas dengan
+  # ekstensi lain ditolak, sehingga tidak ada cara menyimpan skrip yang dapat
+  # dieksekusi dari direktori unggahan.
+  @ekstensi_diizinkan ~w(.jpg .jpeg .png .gif .webp .pdf .txt .csv .zip .doc .docx .xls .xlsx .ppt .pptx)
 
   defp ekstensi_aman(nama) do
     ekstensi = nama |> Path.extname() |> String.downcase()

@@ -12,15 +12,37 @@ defmodule RuangKarya.Media do
   """
 
   @ukuran_maksimal 8_000_000
+  @ukuran_lampiran 10_000_000
   @lebar_maksimal 1600
   @lebar_thumbnail 640
   @lebar_avatar 400
 
+  @dokumen ~w(.pdf .txt .csv .zip .doc .docx .xls .xlsx .ppt .pptx)
+
+  @tipe_dokumen %{
+    ".pdf" => "application/pdf",
+    ".txt" => "text/plain",
+    ".csv" => "text/csv",
+    ".zip" => "application/zip",
+    ".doc" => "application/msword",
+    ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xls" => "application/vnd.ms-excel",
+    ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".ppt" => "application/vnd.ms-powerpoint",
+    ".pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+  }
+
   @doc "Batas ukuran berkas dalam byte."
   def ukuran_maksimal, do: @ukuran_maksimal
 
-  @doc "Ekstensi yang diterima untuk unggahan."
+  @doc "Batas ukuran lampiran pesan dalam byte."
+  def ukuran_lampiran, do: @ukuran_lampiran
+
+  @doc "Ekstensi yang diterima untuk unggahan gambar."
   def ekstensi_diterima, do: ~w(.jpg .jpeg .png .gif)
+
+  @doc "Ekstensi yang diterima untuk lampiran pesan: gambar dan dokumen."
+  def ekstensi_lampiran, do: ekstensi_diterima() ++ @dokumen
 
   @doc """
   Memproses unggahan gambar.
@@ -60,6 +82,86 @@ defmodule RuangKarya.Media do
   def proses_avatar(%Plug.Upload{} = upload) do
     proses(upload, lebar_maksimal: @lebar_avatar, lebar_thumbnail: 0)
   end
+
+  @doc """
+  Memproses lampiran pesan: gambar atau dokumen.
+
+  Gambar melewati jalur yang sama dengan unggahan lain sehingga memperoleh
+  thumbnail dan diperkecil bila terlalu besar. Dokumen disimpan apa adanya,
+  tetapi ekstensinya tetap dibatasi daftar putih dan ukurannya dibatasi
+  [#{@ukuran_lampiran}](byte) agar tidak ada berkas asing yang masuk ke direktori
+  unggahan.
+
+  Mengembalikan peta dengan `:path`, `:thumb_path`, `:content_type`,
+  `:byte_size`, dan `:original_name`.
+  """
+  def proses_lampiran(%Plug.Upload{} = upload) do
+    with {:ok, isi} <- baca(upload),
+         :ok <- validasi_ukuran_lampiran(isi) do
+      if gambar?(isi) do
+        proses_gambar_lampiran(upload, isi)
+      else
+        proses_dokumen_lampiran(upload, isi)
+      end
+    end
+  end
+
+  defp proses_gambar_lampiran(upload, _isi) do
+    case proses(upload) do
+      {:ok, media} ->
+        {:ok, Map.put(media, :original_name, nama_asli(upload.filename))}
+
+      {:error, alasan} ->
+        {:error, alasan}
+    end
+  end
+
+  defp proses_dokumen_lampiran(upload, isi) do
+    ekstensi = upload.filename |> Path.extname() |> String.downcase()
+
+    if ekstensi in @dokumen do
+      case RuangKarya.Storage.simpan(upload.filename, isi) do
+        {:ok, path} ->
+          {:ok,
+           %{
+             path: path,
+             thumb_path: nil,
+             content_type: Map.get(@tipe_dokumen, ekstensi, "application/octet-stream"),
+             byte_size: byte_size(isi),
+             original_name: nama_asli(upload.filename)
+           }}
+
+        {:error, _} ->
+          {:error, :gagal_menyimpan}
+      end
+    else
+      {:error, :format_tidak_didukung}
+    end
+  end
+
+  defp gambar?(isi) do
+    match?({:ok, _}, deteksi_tipe(isi))
+  end
+
+  defp validasi_ukuran_lampiran(isi) do
+    if byte_size(isi) > @ukuran_lampiran do
+      {:error, :terlalu_besar}
+    else
+      :ok
+    end
+  end
+
+  # Nama asli hanya dipakai sebagai teks yang ditampilkan, tidak pernah sebagai
+  # jalur berkas. Karakter kendali dan garis miring dibuang agar tidak merusak
+  # tata letak maupun tautan.
+  defp nama_asli(nama) when is_binary(nama) do
+    nama
+    |> Path.basename()
+    |> String.replace(~r/[[:cntrl:]\/\\]/, "")
+    |> String.slice(0, 120)
+  end
+
+  defp nama_asli(_), do: "berkas"
 
   defp baca(%Plug.Upload{path: path}) do
     case File.read(path) do

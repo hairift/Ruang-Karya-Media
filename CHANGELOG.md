@@ -6,7 +6,78 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), dan p
 
 ## [Belum dirilis]
 
-Belum ada perubahan.
+### Diperbaiki
+
+**Tampilan dan tema**
+
+- Pita "Prinsip" pada halaman muka tidak lagi menampilkan teks krem di atas
+  latar krem pada mode gelap. Warna navy sekarang dipakai sebagai permukaan
+  merek yang tetap gelap di kedua mode, dengan pasangan warna `--rk-on-navy`
+  untuk seluruh teks di atasnya.
+- Pengalih tema berfungsi di halaman yang dirender *controller* (halaman muka,
+  tentang, autentikasi). Sebelumnya pengalih mengandalkan `Phoenix.LiveView.JS`
+  yang tidak punya soket pada halaman tersebut.
+- Judul dokumen tidak lagi tercetak ganda menjadi "RUANGKARYA · RUANGKARYA".
+  Penyusunan judul dipindahkan ke `RuangKaryaWeb.Layouts.judul_dokumen/1`.
+- Penanda `id` pada pengalih tema dibuat unik per pemakaian sehingga tidak ada
+  lagi galat "Multiple IDs detected" di konsol peramban.
+
+**Sesi dan navigasi**
+
+- Kerangka aplikasi kini membedakan tamu dan anggota secara jelas. Tamu melihat
+  bilah atas dengan navigasi publik, tombol Masuk dan Daftar, serta pemberitahuan
+  bahwa mereka menjelajah sebagai tamu. Anggota melihat navigasi samping penuh
+  dengan lencana pesan, lencana notifikasi, tombol "Buat karya", dan kartu
+  pengguna.
+- Halaman jelajah, proyek, dan kolaborasi memakai kerangka yang sama sehingga
+  status sesi selalu terlihat, tidak lagi tampak identik antara tamu dan anggota.
+- Foto profil pengguna yang sedang masuk ikut dimuat bersama token sesi. Tanpa
+  ini avatar di navigasi selalu jatuh ke inisial huruf meskipun pengguna sudah
+  mengunggah foto.
+- Pengirim pesan pada percakapan memuat profilnya sehingga avatar tampil sebagai
+  foto, bukan inisial.
+
+**Unggahan berkas**
+
+- Berkas unggahan kini benar-benar disajikan. Direktori `uploads` ditambahkan ke
+  `static_paths/0`, sehingga foto profil, gambar sampul, dan lampiran pesan tidak
+  lagi tampil rusak karena `Plug.Static` menolak jalurnya.
+- Unggah avatar dan gambar sampul langsung tersimpan setelah berkas dipilih.
+  Sebelumnya berkas hanya singgah di berkas sementara karena laporan progres
+  unggahan tidak pernah ditangani.
+- Pesan dapat memuat gambar dan dokumen. Berkas gambar melewati pemrosesan
+  thumbnail, dokumen disimpan apa adanya dengan tautan unduh dan nama asli.
+- Berkas yang masih dalam proses unggahan dibatalkan sebelum pesan dikirim agar
+  pengiriman tidak gagal.
+- Menyisipkan gambar pada formulir karya tidak lagi menghentikan proses LiveView.
+  Formulir karya dan formulir proyek memakai `phx-target={@myself}` padahal
+  keduanya LiveView, bukan LiveComponent. Halaman tampak normal sampai pengguna
+  memilih berkas, lalu prosesnya berhenti dengan `KeyError` dan gambar tidak
+  pernah terunggah.
+
+**Interaksi**
+
+- Tombol suka, simpan, dan bagikan ulang langsung berubah tanpa memuat ulang
+  halaman. Sebelumnya penghitung diperbarui tetapi penanda status tidak, sehingga
+  ikon baru berubah setelah halaman dimuat ulang.
+- Tombol bagikan benar-benar berfungsi: memakai Web Share API pada perangkat
+  sentuh dan kembali ke papan klip pada peramban desktop, disertai pemberitahuan.
+- Lencana notifikasi bertambah tanpa memuat ulang di halaman mana pun, bukan
+  hanya di halaman notifikasi.
+- Karya yang baru diterbitkan muncul di puncak umpan "Untuk Anda" milik
+  penulisnya, tidak lagi tenggelam di bawah karya lama yang sudah berinteraksi.
+
+### Ditambahkan
+
+- Umpan balik bunyi antarmuka yang disintesis dengan Web Audio API: suka, batal,
+  simpan, reaksi, kirim, notifikasi, klik, dan galat. Tidak ada berkas audio yang
+  perlu diunduh, dan preferensi aktif/nonaktif tersimpan di peramban.
+- Logo RUANGKARYA versi terang dan gelap beserta favicon, ikon sentuh, dan warna
+  tema peramban yang mengikuti mode tampilan.
+- Berkas contoh nyata di `priv/static/images/karya/`: enam foto profil dan delapan
+  gambar karya yang dipakai data contoh, menggantikan kotak abu-abu.
+- `test/ruang_karya_web/regresi_tampilan_test.exs` untuk menjaga perbaikan judul
+  dokumen, penyajian berkas unggahan, dan pemuatan profil pada sesi.
 
 ## [1.0.0] - 2026-06-12
 

@@ -25,6 +25,13 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/ruang_karya"
 import topbar from "../vendor/topbar"
 import hooksLokal from "./hooks"
+import {pasangPengalihTema} from "./tema"
+import {pasangUmpanBunyi} from "./bunyi"
+
+// Pengalih tema dan umpan bunyi bekerja di seluruh halaman, termasuk halaman
+// yang dirender controller tanpa soket LiveView.
+pasangPengalihTema()
+pasangUmpanBunyi()
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {

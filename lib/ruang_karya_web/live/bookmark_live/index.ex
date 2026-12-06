@@ -17,6 +17,8 @@ defmodule RuangKaryaWeb.BookmarkLive.Index do
 
   @impl true
   def mount(_params, _session, socket) do
+    socket = assign(socket, :page_title, "Simpanan")
+
     {:ok, socket}
   end
 
@@ -85,6 +87,7 @@ defmodule RuangKaryaWeb.BookmarkLive.Index do
       <div class="space-y-5">
         <div>
           <h1 class="font-display text-2xl font-semibold tracking-tight text-ink">Simpanan</h1>
+
           <p class="mt-1 text-sm text-ink-muted">
             Karya yang Anda simpan untuk dibaca ulang. Hanya Anda yang dapat melihat daftar ini.
           </p>

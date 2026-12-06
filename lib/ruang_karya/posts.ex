@@ -102,6 +102,7 @@ defmodule RuangKarya.Posts do
 
   def feed_for_you(%User{} = viewer, opts) do
     ambang = DateTime.add(DateTime.utc_now(), -7, :day)
+    baru_saja = DateTime.add(DateTime.utc_now(), -1, :day)
 
     base_query()
     |> scope_visible(viewer)
@@ -110,7 +111,18 @@ defmodule RuangKarya.Posts do
     |> exclude_muted(viewer)
     |> order_by(
       [p],
+      # Karya yang baru terbit selalu di atas agar penulis langsung melihat
+      # hasilnya. Tanpa ini postingan baru tanpa suka dan komentar tenggelam di
+      # bawah karya lama yang sudah punya interaksi.
       desc: fragment("CASE WHEN ? >= ? THEN 1 ELSE 0 END", p.published_at, ^ambang),
+      desc:
+        fragment(
+          "CASE WHEN ? = ? AND ? >= ? THEN 1 ELSE 0 END",
+          p.user_id,
+          ^viewer.id,
+          p.published_at,
+          ^baru_saja
+        ),
       desc: fragment("? + ? * 2 + ? * 3", p.likes_count, p.comments_count, p.reposts_count),
       desc: p.published_at
     )

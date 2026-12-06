@@ -51,13 +51,43 @@ acak di dalam direktori unggahan.
 
 ### Ekstensi yang diizinkan
 
+Gambar dipakai untuk avatar, gambar sampul, dan lampiran pesan:
+
 | Ekstensi | Keterangan |
 | --- | --- |
 | `.jpg`, `.jpeg` | JPEG |
 | `.png` | PNG |
 | `.gif` | GIF (hanya frame pertama yang dipakai) |
 
-Ekstensi lain ditolak dengan `{:error, :ekstensi_tidak_diizinkan}`.
+Dokumen hanya dipakai sebagai lampiran pesan dan disimpan apa adanya tanpa
+pengolahan:
+
+| Ekstensi | Jenis MIME |
+| --- | --- |
+| `.pdf` | `application/pdf` |
+| `.txt` | `text/plain` |
+| `.csv` | `text/csv` |
+| `.zip` | `application/zip` |
+| `.doc`, `.docx` | `application/msword`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document` |
+| `.xls`, `.xlsx` | `application/vnd.ms-excel`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` |
+| `.ppt`, `.pptx` | `application/vnd.ms-powerpoint`, `application/vnd.openxmlformats-officedocument.presentationml.presentation` |
+
+Daftar ini sengaja ditulis eksplisit, bukan memakai pola bebas, karena setiap
+ekstensi yang diterima adalah ekstensi yang akan disajikan kembali ke peramban
+pengguna lain. Ekstensi lain ditolak dengan `{:error, :ekstensi_tidak_diizinkan}`.
+
+### Penyajian berkas
+
+Berkas di bawah `priv/static/uploads` disajikan oleh `Plug.Static` melalui
+endpoint. Direktori `uploads` harus tercantum pada `RuangKaryaWeb.static_paths/0`;
+tanpa entri itu berkas benar-benar tersimpan di disk tetapi setiap permintaan
+ditolak, sehingga gambar tampil rusak meskipun unggahan berhasil. Hal ini pernah
+menjadi cacat nyata dan sekarang dijaga oleh
+`test/ruang_karya_web/regresi_tampilan_test.exs`.
+
+Direktori unggahan tidak masuk repositori. Berkas `.gitkeep` disimpan agar
+direktori tetap ada pada *checkout* baru, karena `Plug.Static` memerlukan tujuan
+yang sah sejak awal.
 
 ### Membaca dan menghapus
 

@@ -1,0 +1,16 @@
+{
+  "name": "ruangkarya-uji-peramban",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pengujian peramban untuk fitur waktu-nyata, unggahan berkas, dan pengambilan tangkapan layar dokumentasi.",
+  "type": "module",
+  "scripts": {
+    "uji:waktu-nyata": "node uji-realtime.mjs",
+    "uji:unggah": "node uji-unggah.mjs",
+    "uji:karya": "node uji-karya.mjs",
+    "tangkapan": "node ambil-tangkapan.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.0"
+  }
+}

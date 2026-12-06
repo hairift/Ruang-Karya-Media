@@ -15,6 +15,8 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
 
   @impl true
   def mount(_params, _session, socket) do
+    socket = assign(socket, :page_title, "Proyek")
+
     {:ok,
      assign(socket,
        kategori_opsi: [{"Semua kategori", ""} | Kategori.opsi()],
@@ -78,22 +80,30 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.publik flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto w-full max-w-6xl px-5 py-10 lg:py-14">
+    <Layouts.app
+      flash={@flash}
+      current_scope={@current_scope}
+      halaman_aktif={:proyek}
+      judul_halaman="Proyek"
+      lebar="penuh"
+      jumlah_notifikasi={@jumlah_notifikasi}
+      jumlah_pesan={@jumlah_pesan}
+    >
+      <div class="mx-auto w-full max-w-6xl py-6 lg:py-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="max-w-2xl">
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-clay">Portofolio</p>
-
+            
             <h1 class="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
               Proyek yang dikerjakan orang sungguhan.
             </h1>
-
+            
             <p class="mt-3 text-ink-soft">
               Setiap proyek mencantumkan status, teknologi, tonggak, dan anggota tim.
               Buka satu untuk melihat perjalanannya.
             </p>
           </div>
-
+          
           <.link
             :if={@current_scope.user}
             navigate={~p"/projects/new"}
@@ -102,7 +112,7 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
             <.icon name="plus" class="size-4" /> Proyek baru
           </.link>
         </div>
-        <%!-- Penyaring --%>
+         <%!-- Penyaring --%>
         <form
           id="form-saring-proyek"
           phx-change="saring"
@@ -121,7 +131,7 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
               phx-debounce="400"
             />
           </div>
-
+          
           <div>
             <label for="saring-kategori-proyek" class="rk-sr-only">Kategori</label>
             <select id="saring-kategori-proyek" name="kategori" class="rk-select">
@@ -134,7 +144,7 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
               </option>
             </select>
           </div>
-
+          
           <div>
             <label for="saring-status-proyek" class="rk-sr-only">Status</label>
             <select id="saring-status-proyek" name="status" class="rk-select">
@@ -148,9 +158,9 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
             </select>
           </div>
         </form>
-
+        
         <p class="mt-4 text-xs text-ink-muted">{@total} proyek ditemukan</p>
-
+        
         <div :if={@proyek == []} class="mt-6">
           <.empty_state
             icon="folder-open"
@@ -164,11 +174,11 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
             </:action>
           </.empty_state>
         </div>
-
+        
         <div :if={@proyek != []} class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <.kartu_proyek :for={proyek <- @proyek} project={proyek} />
         </div>
-
+        
         <.pagination
           page={@halaman}
           total_pages={@total_halaman}
@@ -181,12 +191,12 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
               <h2 id="judul-kolaborasi" class="font-display text-xl font-semibold text-ink">
                 Mencari kolaborator
               </h2>
-
+              
               <p class="mt-1 text-sm text-ink-muted">
                 Proyek yang membuka kesempatan bagi anggota baru.
               </p>
             </div>
-
+            
             <.link
               navigate={~p"/collaborations"}
               class="text-sm font-medium text-accent hover:underline"
@@ -194,13 +204,13 @@ defmodule RuangKaryaWeb.ProjectLive.Index do
               Semua peluang
             </.link>
           </div>
-
+          
           <div class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <.kartu_proyek :for={proyek <- @ada_kolaborasi} project={proyek} />
           </div>
         </section>
       </div>
-    </Layouts.publik>
+    </Layouts.app>
     """
   end
 end

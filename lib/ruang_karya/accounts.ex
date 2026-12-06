@@ -202,10 +202,18 @@ defmodule RuangKarya.Accounts do
 
   Waktu tersebut dipakai untuk memutuskan apakah sesi perlu diperbarui tanpa
   memaksa pengguna masuk ulang.
+
+  Profil ikut dimuat karena hampir setiap halaman menampilkan foto profil
+  pengguna yang sedang masuk. Tanpa pemuatan awal ini, komponen avatar akan
+  jatuh ke inisial huruf meskipun pengguna sudah mengunggah foto.
   """
   def get_user_with_session_inserted_at(token) do
     {:ok, query} = UserToken.verify_session_token_query(token)
-    Repo.one(query)
+
+    case Repo.one(query) do
+      {user, inserted_at} -> {Repo.preload(user, :profile), inserted_at}
+      nil -> nil
+    end
   end
 
   @doc "Mengambil pengguna berdasarkan token tautan ajaib."

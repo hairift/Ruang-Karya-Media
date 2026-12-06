@@ -40,8 +40,10 @@ npm-debug.log
 /.env.*
 !/.env.example
 
-# Berkas unggahan pengguna. Tidak pernah masuk repositori.
-/priv/static/uploads/
+# Berkas unggahan pengguna. Tidak pernah masuk repositori, tetapi direktorinya
+# tetap disimpan agar `Plug.Static` punya tujuan yang sah sejak checkout baru.
+/priv/static/uploads/*
+!/priv/static/uploads/.gitkeep
 
 # Lingkungan pengembangan lokal: MariaDB, variabel MSVC, dan skrip bantu.
 /.local/
@@ -49,3 +51,6 @@ npm-debug.log
 # Berkas sementara pengambilan tangkapan layar dan debugging.
 /.tmp-*
 
+
+# Ketergantungan pengujian peramban.
+/test/peramban/node_modules/

@@ -49,7 +49,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
   end
 
   @impl true
-  def mount(_params, _session, socket), do: {:ok, socket}
+  def mount(_params, _session, socket), do: {:ok, assign(socket, :page_title, "Jelajah")}
 
   @impl true
   def handle_event("cari", %{"q" => q}, socket) do
@@ -68,10 +68,19 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.publik flash={@flash} current_scope={@current_scope}>
-      <div class="mx-auto w-full max-w-5xl px-5 py-10 lg:py-14">
+    <Layouts.app
+      flash={@flash}
+      current_scope={@current_scope}
+      halaman_aktif={:jelajah}
+      judul_halaman="Jelajah"
+      lebar="penuh"
+      jumlah_notifikasi={@jumlah_notifikasi}
+      jumlah_pesan={@jumlah_pesan}
+    >
+      <div class="mx-auto w-full max-w-5xl py-6 lg:py-8">
         <div class="max-w-2xl">
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-clay">Jelajah</p>
+
           <h1 class="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
             Temukan karya, kreator, dan rekan kolaborasi.
           </h1>
@@ -89,6 +98,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
             <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted">
               <.icon name="search" class="size-4" />
             </span>
+
             <input
               id="pencarian-jelajah"
               type="search"
@@ -116,6 +126,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
               >
                 Kreator
               </h2>
+
               <ul
                 class="mt-3 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface"
                 role="list"
@@ -129,6 +140,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
                     >
                       {pengguna.display_name}
                     </.link>
+
                     <p class="truncate text-xs text-ink-muted">@{pengguna.username}</p>
                   </div>
                 </li>
@@ -142,6 +154,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
               >
                 Proyek
               </h2>
+
               <div class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <.kartu_proyek :for={proyek <- @hasil.proyek} project={proyek} />
               </div>
@@ -154,6 +167,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
               >
                 Postingan
               </h2>
+
               <div class="mt-3 space-y-4">
                 <.kartu_postingan
                   :for={post <- @hasil.postingan}
@@ -173,6 +187,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
               >
                 Tagar dan keahlian
               </h2>
+
               <div class="mt-3 flex flex-wrap gap-2">
                 <.link
                   :for={tagar <- @hasil.tagar}
@@ -181,9 +196,9 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
                 >
                   #{tagar.name}
                 </.link>
+
                 <span :for={keahlian <- @hasil.keahlian} class="rk-chip">
-                  {keahlian.nama}
-                  <span class="ml-1.5 text-ink-muted">{keahlian.jumlah}</span>
+                  {keahlian.nama} <span class="ml-1.5 text-ink-muted">{keahlian.jumlah}</span>
                 </span>
               </div>
             </section>
@@ -213,6 +228,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
                 <h2 id="judul-populer" class="font-display text-xl font-semibold text-ink">
                   Sedang ramai
                 </h2>
+
                 <.link
                   navigate={~p"/projects"}
                   class="text-sm font-medium text-accent hover:underline"
@@ -245,6 +261,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
               <h2 id="judul-proyek" class="font-display text-xl font-semibold text-ink">
                 Proyek pilihan
               </h2>
+
               <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <.kartu_proyek :for={proyek <- @proyek} project={proyek} />
               </div>
@@ -254,6 +271,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
               <h2 id="judul-kreator" class="font-display text-xl font-semibold text-ink">
                 Kreator yang baru bergabung
               </h2>
+
               <ul class="mt-4 grid gap-3 sm:grid-cols-2" role="list">
                 <li
                   :for={pengguna <- @kreator}
@@ -267,6 +285,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
                     >
                       {pengguna.display_name}
                     </.link>
+
                     <p class="truncate text-xs text-ink-muted">
                       {bio_singkat(pengguna)}
                     </p>
@@ -279,14 +298,14 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
               <h2 id="judul-tagar" class="font-display text-xl font-semibold text-ink">
                 Tagar populer
               </h2>
+
               <div class="mt-4 flex flex-wrap gap-2">
                 <.link
                   :for={tagar <- @tagar}
                   navigate={~p"/tags/#{tagar.name}"}
                   class="rk-chip hover:border-accent hover:text-accent"
                 >
-                  #{tagar.name}
-                  <span class="ml-1.5 text-ink-muted">{tagar.posts_count}</span>
+                  #{tagar.name} <span class="ml-1.5 text-ink-muted">{tagar.posts_count}</span>
                 </.link>
               </div>
             </section>
@@ -294,10 +313,12 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
             <section class="rk-card flex flex-wrap items-center gap-3 p-5">
               <div class="min-w-0">
                 <h2 class="text-base font-semibold text-ink">Ingin ikut berkarya?</h2>
+
                 <p class="mt-1 text-sm text-ink-muted">
                   Buat akun untuk menerbitkan karya, menyusun portofolio, dan berkolaborasi.
                 </p>
               </div>
+
               <.link navigate={~p"/users/register"} class="rk-btn rk-btn-primary rk-btn-sm ml-auto">
                 Buat akun
               </.link>
@@ -305,7 +326,7 @@ defmodule RuangKaryaWeb.ExploreLive.Index do
           </div>
         <% end %>
       </div>
-    </Layouts.publik>
+    </Layouts.app>
     """
   end
 

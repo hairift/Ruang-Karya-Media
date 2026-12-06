@@ -174,7 +174,7 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
           <h1 class="font-display text-2xl font-semibold tracking-tight text-ink">
             {if @live_action == :edit, do: "Ubah proyek", else: "Proyek baru"}
           </h1>
-
+          
           <.link
             navigate={
               if @live_action == :edit, do: ~p"/projects/#{@proyek.slug}", else: ~p"/projects"
@@ -184,7 +184,7 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
             Batal
           </.link>
         </div>
-
+        
         <.form
           for={@form}
           id="proyek_form"
@@ -194,7 +194,7 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
         >
           <div class="rk-card space-y-4 p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Identitas proyek</h2>
-
+            
             <.input
               field={@form[:title]}
               label="Judul proyek"
@@ -226,7 +226,7 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
                 options={@status_opsi}
               />
             </div>
-
+            
             <.input
               field={@form[:description]}
               type="textarea"
@@ -236,10 +236,10 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
               placeholder="Latar belakang, pendekatan, tantangan, dan hasil."
             />
           </div>
-
+          
           <div class="rk-card space-y-4 p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Sampul</h2>
-
+            
             <div :if={@proyek.cover_path} class="flex items-center gap-3">
               <img
                 src={RuangKarya.Storage.url(@proyek.thumb_path || @proyek.cover_path)}
@@ -255,7 +255,7 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
                 Hapus sampul
               </button>
             </div>
-
+            
             <div class="rounded-[var(--radius-field)] border border-dashed border-line-strong bg-surface-2/60 p-4">
               <label
                 for={@uploads.sampul.ref}
@@ -265,9 +265,9 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
                   do: "Ganti sampul",
                   else: "Pilih sampul"}
               </label>
-
+              
               <p class="rk-hint mt-2">Rasio yang disarankan 21:9. Maksimal 8 MB.</p>
-
+              
               <.live_file_input
                 upload={@uploads.sampul}
                 class="sr-only"
@@ -281,23 +281,22 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
                   type="button"
                   phx-click="cancel-upload"
                   phx-value-ref={entry.ref}
-                  phx-target={@myself}
                   class="ml-auto font-medium text-[var(--rk-danger)]"
                 >
                   Batalkan
                 </button>
               </div>
-
+              
               <p :for={pesan <- upload_errors(@uploads.sampul)} class="rk-error" role="alert">
                 <.icon name="circle-alert" class="mt-0.5 size-3.5 shrink-0" />
                 <span>{pesan_unggahan(pesan)}</span>
               </p>
             </div>
           </div>
-
+          
           <div class="rk-card space-y-4 p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Detail teknis</h2>
-
+            
             <div class="grid gap-4 sm:grid-cols-2">
               <.input
                 field={@form[:technologies]}
@@ -314,12 +313,12 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
                 hint="Pisahkan dengan koma."
               />
             </div>
-
+            
             <div class="grid gap-4 sm:grid-cols-2">
               <.input field={@form[:started_on]} type="date" label="Tanggal mulai" />
               <.input field={@form[:ended_on]} type="date" label="Tanggal selesai" />
             </div>
-
+            
             <div class="grid gap-4 sm:grid-cols-3">
               <.input
                 field={@form[:project_url]}
@@ -340,7 +339,7 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
                 placeholder="https://demo.contoh.com"
               />
             </div>
-
+            
             <.input
               field={@form[:is_public]}
               type="checkbox"
@@ -348,7 +347,7 @@ defmodule RuangKaryaWeb.ProjectLive.Form do
               hint="Bila dimatikan, proyek hanya terlihat oleh Anda dan anggota tim."
             />
           </div>
-
+          
           <div class="flex justify-end gap-2">
             <.button type="submit" variant="primary" phx-disable-with="Menyimpan...">
               {if @live_action == :edit, do: "Simpan perubahan", else: "Buat proyek"}

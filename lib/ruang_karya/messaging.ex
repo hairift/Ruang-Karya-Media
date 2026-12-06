@@ -149,7 +149,7 @@ defmodule RuangKarya.Messaging do
     from(m in Message,
       join: s in subquery(sub),
       on: s.max_id == m.id,
-      preload: [:user, :attachments, :reactions]
+      preload: [[user: :profile], :attachments, :reactions]
     )
     |> Repo.all()
     |> Map.new(&{&1.conversation_id, &1})
@@ -233,7 +233,7 @@ defmodule RuangKarya.Messaging do
         where: m.conversation_id == ^conversation_id,
         order_by: [desc: m.id],
         limit: ^limit,
-        preload: [:user, :attachments, :reactions, [reply_to: [:user]]]
+        preload: [[user: :profile], :attachments, :reactions, [reply_to: [user: :profile]]]
       )
 
     query =
@@ -249,7 +249,7 @@ defmodule RuangKarya.Messaging do
         join: cm in ConversationMember,
         on: cm.conversation_id == m.conversation_id and cm.user_id == ^user.id,
         where: m.id == ^id,
-        preload: [:user, :attachments, :reactions]
+        preload: [[user: :profile], :attachments, :reactions]
     )
   end
 
@@ -286,7 +286,9 @@ defmodule RuangKarya.Messaging do
             |> Repo.update_all(set: [last_read_at: sekarang])
 
             message =
-              Repo.preload(message, [:user, :attachments, :reactions, [reply_to: [:user]]],
+              Repo.preload(
+                message,
+                [[user: :profile], :attachments, :reactions, [reply_to: [user: :profile]]],
                 force: true
               )
 

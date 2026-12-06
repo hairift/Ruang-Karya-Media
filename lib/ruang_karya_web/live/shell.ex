@@ -13,6 +13,7 @@ defmodule RuangKaryaWeb.Live.Shell do
   """
 
   import Phoenix.Component, only: [assign: 2, assign: 3]
+  import Phoenix.LiveView, only: [attach_hook: 4, connected?: 1]
 
   alias RuangKarya.{Messaging, Notifications, Posts}
   alias RuangKarya.Accounts.User
@@ -29,8 +30,50 @@ defmodule RuangKaryaWeb.Live.Shell do
         jumlah_pesan: Messaging.total_unread(user)
       )
 
-    if user, do: Notifications.subscribe(user)
-    {:cont, socket}
+    if user do
+      Notifications.subscribe(user)
+
+      # Lencana notifikasi pada navigasi harus berubah di halaman mana pun,
+      # bukan hanya di halaman notifikasi. Hook ini berjalan sebelum
+      # `handle_info/2` milik LiveView sehingga halaman yang punya penanganan
+      # sendiri (misalnya daftar notifikasi) tetap mendapat pesannya.
+      socket =
+        if connected?(socket) do
+          attach_hook(socket, :notifikasi_kerangka, :handle_info, fn
+            {:notifikasi_baru, notifikasi}, socket ->
+              {:cont, terima_notifikasi(socket, notifikasi)}
+
+            _pesan, socket ->
+              {:cont, socket}
+          end)
+        else
+          socket
+        end
+
+      {:cont, socket}
+    else
+      {:cont, socket}
+    end
+  end
+
+  @doc """
+  Menyegarkan lencana setelah satu notifikasi baru diterima.
+
+  Bila socket memiliki assign `:notifikasi` berupa daftar, entri baru
+  ditambahkan di depan agar halaman notifikasi ikut bertambah tanpa memuat
+  ulang.
+  """
+  def terima_notifikasi(socket, notifikasi) do
+    socket =
+      if Map.has_key?(socket.assigns, :notifikasi) do
+        Phoenix.Component.update(socket, :notifikasi, fn daftar ->
+          [notifikasi | Enum.reject(daftar, &(&1.id == notifikasi.id))]
+        end)
+      else
+        socket
+      end
+
+    assign(socket, :jumlah_notifikasi, Notifications.unread_count(pengguna(socket)))
   end
 
   defp pengguna(socket) do
@@ -70,11 +113,19 @@ defmodule RuangKaryaWeb.Live.Shell do
 
       Posts.liked?(user, post) ->
         Posts.unlike(user, post)
-        {:noreply, perbarui_postingan(socket, id, %{likes_count: max(post.likes_count - 1, 0)})}
+
+        {:noreply,
+         socket
+         |> perbarui_postingan(id, %{likes_count: max(post.likes_count - 1, 0)})
+         |> ubah_penanda(:liked_ids, post.id, false)}
 
       true ->
         Posts.like(user, post)
-        {:noreply, perbarui_postingan(socket, id, %{likes_count: post.likes_count + 1})}
+
+        {:noreply,
+         socket
+         |> perbarui_postingan(id, %{likes_count: post.likes_count + 1})
+         |> ubah_penanda(:liked_ids, post.id, true)}
     end
   end
 
@@ -90,11 +141,17 @@ defmodule RuangKaryaWeb.Live.Shell do
         Posts.unbookmark(user, post)
 
         {:noreply,
-         perbarui_postingan(socket, id, %{bookmarks_count: max(post.bookmarks_count - 1, 0)})}
+         socket
+         |> perbarui_postingan(id, %{bookmarks_count: max(post.bookmarks_count - 1, 0)})
+         |> ubah_penanda(:bookmarked_ids, post.id, false)}
 
       true ->
         Posts.bookmark(user, post)
-        {:noreply, perbarui_postingan(socket, id, %{bookmarks_count: post.bookmarks_count + 1})}
+
+        {:noreply,
+         socket
+         |> perbarui_postingan(id, %{bookmarks_count: post.bookmarks_count + 1})
+         |> ubah_penanda(:bookmarked_ids, post.id, true)}
     end
   end
 
@@ -110,12 +167,17 @@ defmodule RuangKaryaWeb.Live.Shell do
         Posts.unrepost(user, post)
 
         {:noreply,
-         perbarui_postingan(socket, id, %{reposts_count: max(post.reposts_count - 1, 0)})}
+         socket
+         |> perbarui_postingan(id, %{reposts_count: max(post.reposts_count - 1, 0)})
+         |> ubah_penanda(:reposted_ids, post.id, false)}
 
       true ->
         case Posts.repost(user, post) do
           {:ok, _} ->
-            {:noreply, perbarui_postingan(socket, id, %{reposts_count: post.reposts_count + 1})}
+            {:noreply,
+             socket
+             |> perbarui_postingan(id, %{reposts_count: post.reposts_count + 1})
+             |> ubah_penanda(:reposted_ids, post.id, true)}
 
           {:error, _} ->
             {:noreply, socket}
@@ -197,6 +259,21 @@ defmodule RuangKaryaWeb.Live.Shell do
       assign(socket, :posts, posts)
     else
       socket
+    end
+  end
+
+  # Menambah atau membuang id dari kumpulan penanda (`liked_ids`,
+  # `bookmarked_ids`, `reposted_ids`) sehingga ikon pada kartu langsung berubah
+  # tanpa menunggu halaman dimuat ulang.
+  defp ubah_penanda(socket, kunci, id, aktif?) do
+    case socket.assigns[:penanda] do
+      %{} = penanda ->
+        ids = Map.get(penanda, kunci) || MapSet.new()
+        baru = if aktif?, do: MapSet.put(ids, id), else: MapSet.delete(ids, id)
+        assign(socket, :penanda, Map.put(penanda, kunci, baru))
+
+      _ ->
+        socket
     end
   end
 

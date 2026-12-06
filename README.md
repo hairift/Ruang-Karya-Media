@@ -409,7 +409,9 @@ Berkas disimpan secara lokal di `priv/static/uploads`, di belakang abstraksi `Ru
 Yang ditangani otomatis:
 
 - Validasi jenis berdasarkan *magic byte*, bukan ekstensi atau `Content-Type`.
-- Batas 8 MB per berkas.
+- Batas 8 MB untuk gambar dan 10 MB untuk dokumen lampiran pesan.
+- Lampiran pesan menerima gambar serta dokumen PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, CSV, dan ZIP, paling banyak empat berkas per pesan.
+- Penyajian berkas lewat `Plug.Static`, dengan direktori `uploads` terdaftar pada `static_paths/0` agar gambar tidak tampil rusak.
 - Resize hingga sisi terpanjang 1600 piksel, dengan versi 640 piksel dan 400 piksel.
 - Nama berkas aman, bebas dari upaya *path traversal*.
 - Pembersihan berkas ketika kiriman atau avatar diganti.
