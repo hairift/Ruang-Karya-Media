@@ -76,8 +76,6 @@ Urutan bawaan adalah yang terbaru lebih dahulu. Laporan dengan sasaran yang sama
 
 ### Detail laporan
 
-![Detail laporan](screenshots/admin-laporan.png)
-
 Halaman detail memuat:
 
 - Isi laporan: alasan, keterangan dari pelapor, dan waktu.
