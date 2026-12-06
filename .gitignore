@@ -54,3 +54,6 @@ npm-debug.log
 
 # Ketergantungan pengujian peramban.
 /test/peramban/node_modules/
+
+# Status asisten (catatan kerja lokal, bukan bagian proyek)
+.workbuddy-ai/
