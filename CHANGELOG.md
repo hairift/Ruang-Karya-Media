@@ -6,6 +6,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), dan p
 
 ## [Belum dirilis]
 
+Belum ada perubahan.
+
+## [1.0.1] - 2026-12-06
+
+Rilis perbaikan. Seluruh modul tetap berfungsi; rilis ini menutup cacat
+tampilan, sesi, unggahan, dan interaksi yang ditemukan setelah 1.0.0.
+
 ### Diperbaiki
 
 **Tampilan dan tema**
@@ -264,5 +271,6 @@ Perbaikan berikut dilakukan selama pengembangan dan sudah termasuk dalam rilis i
 - `SECRET_KEY_BASE` harus tetap sepanjang umur penerapan. Mengubahnya membatalkan seluruh sesi yang ada.
 - Akun dari `priv/repo/seeds.exs` memakai kata sandi yang diketahui publik dan tidak boleh dipakai di produksi.
 
-[Belum dirilis]: https://github.com/hairift/Ruang-Karya-Media/compare/v1.0.0...HEAD
+[Belum dirilis]: https://github.com/hairift/Ruang-Karya-Media/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/hairift/Ruang-Karya-Media/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/hairift/Ruang-Karya-Media/releases/tag/v1.0.0
