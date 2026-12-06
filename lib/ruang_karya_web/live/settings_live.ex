@@ -319,12 +319,12 @@ defmodule RuangKaryaWeb.SettingsLive do
       <div class="space-y-5">
         <div>
           <h1 class="font-display text-2xl font-semibold tracking-tight text-ink">Pengaturan</h1>
-          
+
           <p class="mt-1 text-sm text-ink-muted">
             Kelola identitas, keamanan, notifikasi, dan tampilan akun Anda.
           </p>
         </div>
-        
+
         <.tabs items={
           Enum.map(@tab_daftar, fn {kunci, label, _ikon} ->
             {label, "/settings?tab=" <> kunci, @tab == kunci}
@@ -333,13 +333,13 @@ defmodule RuangKaryaWeb.SettingsLive do
         <section :if={@tab == "akun"} class="space-y-4">
           <div class="rk-card p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Alamat email</h2>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               Alamat saat ini: <span class="font-medium text-ink">{@user.email}</span>
               <span :if={@user.confirmed_at} class="rk-badge rk-badge-sage ml-2">Terverifikasi</span>
               <span :if={!@user.confirmed_at} class="rk-badge rk-badge-warning ml-2">Belum terverifikasi</span>
             </p>
-            
+
             <.form for={@email_form} id="email_form" phx-submit="ubah_email" class="mt-4 space-y-3">
               <.input
                 field={@email_form[:email]}
@@ -354,16 +354,16 @@ defmodule RuangKaryaWeb.SettingsLive do
                 Tautan konfirmasi dikirim ke alamat baru. Alamat lama tetap berlaku sampai
                 tautan dibuka.
               </p>
-              
+
               <.button type="submit" variant="secondary" size="sm" phx-disable-with="Mengirim...">
                 Kirim tautan konfirmasi
               </.button>
             </.form>
           </div>
-          
+
           <div class="rk-card p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Username</h2>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               Profil Anda dapat dibuka di
               <.link
@@ -373,7 +373,7 @@ defmodule RuangKaryaWeb.SettingsLive do
                 /u/{@user.username}
               </.link>
             </p>
-            
+
             <.form
               for={@username_form}
               id="username_form"
@@ -394,14 +394,14 @@ defmodule RuangKaryaWeb.SettingsLive do
               </.button>
             </.form>
           </div>
-          
+
           <div class="rk-card p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Nama tampilan</h2>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               Nama ini muncul pada postingan, komentar, dan kartu proyek.
             </p>
-            
+
             <.form for={@nama_form} id="nama_form" phx-submit="simpan_nama" class="mt-4 space-y-3">
               <.input
                 field={@nama_form[:display_name]}
@@ -415,30 +415,30 @@ defmodule RuangKaryaWeb.SettingsLive do
               </.button>
             </.form>
           </div>
-          
+
           <div class="rk-card flex flex-wrap items-center gap-3 p-4 sm:p-5">
             <div class="min-w-0">
               <h2 class="text-base font-semibold text-ink">Profil publik</h2>
-              
+
               <p class="mt-1 text-sm text-ink-muted">
                 Bio, tautan, keahlian, dan ketersediaan diatur pada halaman profil.
               </p>
             </div>
-            
+
             <.link navigate={~p"/profile/edit"} class="rk-btn rk-btn-secondary rk-btn-sm ml-auto">
               Sunting profil
             </.link>
           </div>
         </section>
-         <%!-- ================= KEAMANAN ================= --%>
+        <%!-- ================= KEAMANAN ================= --%>
         <section :if={@tab == "keamanan"} class="space-y-4">
           <div class="rk-card p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Kata sandi</h2>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               Setelah kata sandi diganti, semua sesi di perangkat lain otomatis berakhir.
             </p>
-            
+
             <.form for={@sandi_form} id="sandi_form" phx-submit="simpan_sandi" class="mt-4 space-y-3">
               <.input
                 field={@sandi_form[:password]}
@@ -462,15 +462,15 @@ defmodule RuangKaryaWeb.SettingsLive do
               </.button>
             </.form>
           </div>
-          
+
           <div class="rk-card p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Nonaktifkan akun</h2>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               Akun tidak dapat dipakai masuk, tetapi datanya tetap tersimpan. Anda dapat
               mengaktifkannya kembali kapan saja dengan masuk memakai kata sandi.
             </p>
-            
+
             <button
               type="button"
               phx-click="nonaktifkan_akun"
@@ -480,23 +480,23 @@ defmodule RuangKaryaWeb.SettingsLive do
               Nonaktifkan akun
             </button>
           </div>
-          
+
           <div class="rk-card border-[var(--rk-danger)]/40 p-4 sm:p-5">
             <h2 class="text-base font-semibold text-[var(--rk-danger)]">Hapus akun permanen</h2>
-            
+
             <p class="mt-1 text-sm leading-relaxed text-ink-muted">
               Seluruh postingan, komentar, pesan, proyek, dan relasi sosial Anda akan
               dihapus dan tidak dapat dipulihkan. Tindakan ini memerlukan sesi yang baru
               diautentikasi.
             </p>
-            
+
             <form phx-submit="hapus_akun" class="mt-4 space-y-3">
               <div>
                 <label for="konfirmasi-hapus" class="rk-label">
                   Ketik <span class="font-mono font-semibold text-ink">{@user.username}</span>
                   untuk mengonfirmasi
                 </label>
-                
+
                 <input
                   id="konfirmasi-hapus"
                   name="konfirmasi"
@@ -508,7 +508,7 @@ defmodule RuangKaryaWeb.SettingsLive do
                   value={@konfirmasi_hapus}
                 />
               </div>
-              
+
               <button
                 type="submit"
                 class="rk-btn rk-btn-danger rk-btn-sm"
@@ -519,36 +519,36 @@ defmodule RuangKaryaWeb.SettingsLive do
             </form>
           </div>
         </section>
-         <%!-- ================= NOTIFIKASI ================= --%>
+        <%!-- ================= NOTIFIKASI ================= --%>
         <section :if={@tab == "notifikasi"} class="space-y-4">
           <div class="rk-card p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Jenis notifikasi</h2>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               Matikan jenis yang tidak ingin Anda terima. Notifikasi dalam aplikasi tetap
               tersimpan pada daftar, hanya tidak dihitung sebagai belum dibaca.
             </p>
-            
+
             <div class="mt-4 overflow-x-auto">
               <table class="w-full text-left text-sm">
                 <caption class="sr-only">Preferensi notifikasi per jenis</caption>
-                
+
                 <thead class="border-b border-line text-xs uppercase tracking-wider text-ink-muted">
                   <tr>
                     <th scope="col" class="py-2 pr-4 font-semibold">Jenis</th>
-                    
+
                     <th scope="col" class="py-2 pr-4 font-semibold">Dalam aplikasi</th>
-                    
+
                     <th scope="col" class="py-2 font-semibold">Email</th>
                   </tr>
                 </thead>
-                
+
                 <tbody class="divide-y divide-line">
                   <tr :for={preferensi <- @preferensi}>
                     <th scope="row" class="py-2.5 pr-4 text-left font-medium text-ink">
                       {RuangKarya.Notifications.Notification.label_jenis(preferensi.type)}
                     </th>
-                    
+
                     <td class="py-2.5 pr-4">
                       <input
                         type="checkbox"
@@ -561,7 +561,7 @@ defmodule RuangKaryaWeb.SettingsLive do
                         aria-label={"Notifikasi dalam aplikasi untuk " <> RuangKarya.Notifications.Notification.label_jenis(preferensi.type)}
                       />
                     </td>
-                    
+
                     <td class="py-2.5">
                       <input
                         type="checkbox"
@@ -579,24 +579,24 @@ defmodule RuangKaryaWeb.SettingsLive do
               </table>
             </div>
           </div>
-          
+
           <div class="rk-card flex flex-wrap items-center gap-3 p-4">
             <p class="text-sm text-ink-muted">Lihat seluruh notifikasi yang pernah masuk.</p>
-            
+
             <.link navigate={~p"/notifications"} class="rk-btn rk-btn-secondary rk-btn-sm ml-auto">
               Buka notifikasi
             </.link>
           </div>
         </section>
-         <%!-- ================= TAMPILAN ================= --%>
+        <%!-- ================= TAMPILAN ================= --%>
         <section :if={@tab == "tampilan"} class="space-y-4">
           <div class="rk-card p-4 sm:p-5">
             <h2 class="text-base font-semibold text-ink">Tema</h2>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               Pilihan tersimpan di peramban ini dan di akun Anda.
             </p>
-            
+
             <div class="mt-4 grid gap-2 sm:grid-cols-3" role="group" aria-label="Pilih tema">
               <button
                 :for={
@@ -623,7 +623,7 @@ defmodule RuangKaryaWeb.SettingsLive do
               </button>
             </div>
           </div>
-          
+
           <.form
             for={@setelan_form}
             id="setelan_form"
@@ -631,7 +631,7 @@ defmodule RuangKaryaWeb.SettingsLive do
             class="rk-card space-y-4 p-4 sm:p-5"
           >
             <h2 class="text-base font-semibold text-ink">Kenyamanan dan privasi</h2>
-            
+
             <.input
               field={@setelan_form[:reduced_motion]}
               type="checkbox"

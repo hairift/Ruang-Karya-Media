@@ -114,12 +114,12 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 class="font-display text-2xl font-semibold tracking-tight text-ink">Notifikasi</h1>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               {@jumlah_notifikasi} belum dibaca
             </p>
           </div>
-          
+
           <div class="flex gap-2">
             <button
               :if={@jumlah_notifikasi > 0}
@@ -129,13 +129,13 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
             >
               Tandai semua dibaca
             </button>
-            
+
             <.link navigate={~p"/settings?tab=notifikasi"} class="rk-btn rk-btn-ghost rk-btn-sm">
               Preferensi
             </.link>
           </div>
         </div>
-        
+
         <div :if={@notifikasi == []}>
           <.empty_state
             icon="bell"
@@ -149,7 +149,7 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
             </:action>
           </.empty_state>
         </div>
-        
+
         <ul
           :if={@notifikasi != []}
           class="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface"
@@ -168,7 +168,7 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
             ]}>
               <.icon name={Notification.ikon(notifikasi)} class="size-4" />
             </span>
-            
+
             <div class="min-w-0 flex-1">
               <p class="text-sm leading-relaxed text-ink-soft">
                 <.link
@@ -178,9 +178,9 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
                 >
                   {notifikasi.actor.display_name}
                 </.link>
-                 <span class="ml-1">{Notification.judul(notifikasi)}</span>
+                <span class="ml-1">{Notification.judul(notifikasi)}</span>
               </p>
-               <.waktu at={notifikasi.inserted_at} class="mt-0.5 block text-xs text-ink-muted" />
+              <.waktu at={notifikasi.inserted_at} class="mt-0.5 block text-xs text-ink-muted" />
               <div class="mt-1.5 flex flex-wrap items-center gap-3 text-xs">
                 <.link
                   navigate={tujuan(notifikasi)}
@@ -190,7 +190,7 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
                 >
                   Buka
                 </.link>
-                
+
                 <button
                   :if={is_nil(notifikasi.read_at)}
                   type="button"
@@ -200,7 +200,7 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
                 >
                   Tandai dibaca
                 </button>
-                
+
                 <button
                   type="button"
                   phx-click="hapus"
@@ -211,7 +211,7 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
                 </button>
               </div>
             </div>
-            
+
             <span
               :if={is_nil(notifikasi.read_at)}
               class="mt-1.5 size-2 shrink-0 rounded-full bg-accent"
@@ -219,7 +219,7 @@ defmodule RuangKaryaWeb.NotificationLive.Index do
             ></span>
           </li>
         </ul>
-        
+
         <div :if={@ada_lagi} class="text-center">
           <button
             type="button"

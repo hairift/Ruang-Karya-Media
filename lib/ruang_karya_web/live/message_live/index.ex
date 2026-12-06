@@ -110,12 +110,12 @@ defmodule RuangKaryaWeb.MessageLive.Index do
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 class="font-display text-2xl font-semibold tracking-tight text-ink">Pesan</h1>
-            
+
             <p class="mt-1 text-sm text-ink-muted">
               Percakapan langsung dan grup bersama kreator lain.
             </p>
           </div>
-          
+
           <div class="flex gap-2">
             <button
               type="button"
@@ -125,7 +125,7 @@ defmodule RuangKaryaWeb.MessageLive.Index do
             >
               <.icon name="message-square-plus" class="size-4" /> Percakapan baru
             </button>
-            
+
             <button
               type="button"
               phx-click="buka_dialog"
@@ -136,7 +136,7 @@ defmodule RuangKaryaWeb.MessageLive.Index do
             </button>
           </div>
         </div>
-        
+
         <div :if={@percakapan == []}>
           <.empty_state
             icon="mail"
@@ -155,7 +155,7 @@ defmodule RuangKaryaWeb.MessageLive.Index do
             </:action>
           </.empty_state>
         </div>
-        
+
         <ul
           :if={@percakapan != []}
           class="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface"
@@ -173,25 +173,25 @@ defmodule RuangKaryaWeb.MessageLive.Index do
               <% else %>
                 <.avatar :if={item.lawan} user={item.lawan.user} size="md" />
               <% end %>
-              
+
               <div class="min-w-0 flex-1">
                 <div class="flex items-baseline justify-between gap-2">
                   <p class="truncate text-sm font-semibold text-ink">
                     {judul_percakapan(item, @current_scope.user)}
                   </p>
-                  
+
                   <.waktu
                     :if={item.pesan_terakhir}
                     at={item.pesan_terakhir.inserted_at}
                     class="shrink-0 text-xs text-ink-muted"
                   />
                 </div>
-                
+
                 <p class="mt-0.5 truncate text-xs text-ink-muted">
                   {ringkas_pesan(item.pesan_terakhir)}
                 </p>
               </div>
-              
+
               <span
                 :if={item.belum_dibaca > 0}
                 class="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--rk-danger)] text-[0.625rem] font-bold text-white"
@@ -202,7 +202,7 @@ defmodule RuangKaryaWeb.MessageLive.Index do
           </li>
         </ul>
       </div>
-       <%!-- Dialog percakapan langsung --%>
+      <%!-- Dialog percakapan langsung --%>
       <.modal
         :if={@dialog == "langsung"}
         id="dialog-langsung"
@@ -224,7 +224,7 @@ defmodule RuangKaryaWeb.MessageLive.Index do
             phx-debounce="300"
           />
         </form>
-        
+
         <ul class="max-h-72 space-y-1 overflow-y-auto rk-scroll-thin" role="list">
           <li :for={pengguna <- @kandidat}>
             <button
@@ -238,12 +238,12 @@ defmodule RuangKaryaWeb.MessageLive.Index do
                 <span class="block truncate text-sm font-medium text-ink">{pengguna.display_name}</span>
                 <span class="block truncate text-xs text-ink-muted">@{pengguna.username}</span>
               </span>
-               <.icon name="chevron-right" class="size-4 text-ink-muted" />
+              <.icon name="chevron-right" class="size-4 text-ink-muted" />
             </button>
           </li>
         </ul>
       </.modal>
-       <%!-- Dialog grup --%>
+      <%!-- Dialog grup --%>
       <.modal
         :if={@dialog == "grup"}
         id="dialog-grup"
@@ -265,10 +265,10 @@ defmodule RuangKaryaWeb.MessageLive.Index do
               required
             />
           </div>
-          
+
           <fieldset>
             <legend class="rk-label">Anggota ({length(@pilihan)} dipilih)</legend>
-            
+
             <ul class="max-h-56 space-y-1 overflow-y-auto rk-scroll-thin" role="list">
               <li :for={pengguna <- @kandidat}>
                 <label class="flex cursor-pointer items-center gap-2.5 rounded-[var(--radius-field)] px-2 py-1.5 hover:bg-surface-2">
@@ -284,7 +284,7 @@ defmodule RuangKaryaWeb.MessageLive.Index do
               </li>
             </ul>
           </fieldset>
-          
+
           <div class="flex justify-end gap-2">
             <button type="button" phx-click="tutup_dialog" class="rk-btn rk-btn-ghost rk-btn-sm">Batal</button>
             <button type="submit" class="rk-btn rk-btn-primary rk-btn-sm">Buat grup</button>

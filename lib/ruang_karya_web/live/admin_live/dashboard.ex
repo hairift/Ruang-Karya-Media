@@ -41,24 +41,24 @@ defmodule RuangKaryaWeb.AdminLive.Dashboard do
       <div class="space-y-5">
         <div>
           <h1 class="font-display text-2xl font-semibold tracking-tight text-ink">Panel moderasi</h1>
-          
+
           <p class="mt-1 text-sm text-ink-muted">
             Ringkasan keadaan platform dan antrean laporan yang menunggu tinjauan.
           </p>
         </div>
-         <RuangKaryaWeb.AdminLive.Nav.nav aktif={:ringkasan} />
+        <RuangKaryaWeb.AdminLive.Nav.nav aktif={:ringkasan} />
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <.statistik label="Pengguna" nilai={@jumlah_pengguna} ikon="users" />
           <.statistik label="Pengguna aktif" nilai={@jumlah_pengguna_aktif} ikon="user-check" />
           <.statistik label="Karya terbit" nilai={@jumlah_postingan} ikon="feather" />
           <.statistik label="Laporan terbuka" nilai={@laporan_terbuka} ikon="flag" />
         </div>
-        
+
         <div class="grid gap-5 lg:grid-cols-2">
           <section class="rk-card p-4 sm:p-5" aria-labelledby="judul-laporan">
             <div class="flex items-center justify-between gap-3">
               <h2 id="judul-laporan" class="text-base font-semibold text-ink">Laporan terbaru</h2>
-              
+
               <.link
                 navigate={~p"/admin/reports"}
                 class="text-sm font-medium text-accent hover:underline"
@@ -66,18 +66,18 @@ defmodule RuangKaryaWeb.AdminLive.Dashboard do
                 Semua laporan
               </.link>
             </div>
-            
+
             <p :if={@laporan_terbaru == []} class="mt-3 text-sm text-ink-muted">
               Tidak ada laporan masuk.
             </p>
-            
+
             <ul :if={@laporan_terbaru != []} class="mt-3 divide-y divide-line" role="list">
               <li :for={laporan <- @laporan_terbaru} class="flex items-center gap-2 py-2.5">
                 <span class={["rk-badge", kelas_status(laporan.status)]}>{label_status(laporan.status)}</span>
                 <span class="min-w-0 flex-1 truncate text-sm text-ink-soft">
                   {laporan.subject_type} #{laporan.subject_id}
                 </span>
-                
+
                 <.link
                   navigate={~p"/admin/reports/#{laporan.id}"}
                   class="shrink-0 text-xs font-medium text-accent hover:underline"
@@ -87,11 +87,11 @@ defmodule RuangKaryaWeb.AdminLive.Dashboard do
               </li>
             </ul>
           </section>
-          
+
           <section class="rk-card p-4 sm:p-5" aria-labelledby="judul-tindakan">
             <div class="flex items-center justify-between gap-3">
               <h2 id="judul-tindakan" class="text-base font-semibold text-ink">Tindakan terakhir</h2>
-              
+
               <.link
                 navigate={~p"/admin/audit"}
                 class="text-sm font-medium text-accent hover:underline"
@@ -99,11 +99,11 @@ defmodule RuangKaryaWeb.AdminLive.Dashboard do
                 Jejak audit
               </.link>
             </div>
-            
+
             <p :if={@tindakan_terakhir == []} class="mt-3 text-sm text-ink-muted">
               Belum ada tindakan moderasi yang tercatat.
             </p>
-            
+
             <ul :if={@tindakan_terakhir != []} class="mt-3 divide-y divide-line" role="list">
               <li :for={tindakan <- @tindakan_terakhir} class="py-2.5">
                 <p class="text-sm text-ink-soft">
@@ -111,7 +111,7 @@ defmodule RuangKaryaWeb.AdminLive.Dashboard do
                     tindakan.action
                   )}
                 </p>
-                
+
                 <p class="mt-0.5 text-xs text-ink-muted">
                   <.waktu at={tindakan.inserted_at} />
                   <span :if={tindakan.reason}> · {tindakan.reason}</span>
@@ -120,7 +120,7 @@ defmodule RuangKaryaWeb.AdminLive.Dashboard do
             </ul>
           </section>
         </div>
-        
+
         <div class="rk-card flex flex-wrap items-center gap-3 p-4">
           <p class="text-sm text-ink-muted">
             Panel ini hanya dapat diakses moderator dan administrator. Setiap tindakan
