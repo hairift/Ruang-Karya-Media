@@ -37,7 +37,20 @@ defmodule RuangKaryaWeb.PageController do
       page_title: "Tentang RUANGKARYA",
       meta_description:
         "Alasan RUANGKARYA dibuat, prinsip yang dipegang, dan cara platform ini dibangun " <>
-          "memakai Elixir, Phoenix LiveView, dan MariaDB."
+          "memakai Elixir, Phoenix LiveView, dan MariaDB.",
+      jumlah_kreator: Accounts.count_users(),
+      jumlah_karya: Projects.count_projects(),
+      jumlah_tulisan: Posts.count_published(),
+      versi: versi_aplikasi()
     )
+  end
+
+  # Versi diambil dari metadata aplikasi agar halaman ini tidak pernah
+  # menampilkan nomor yang berbeda dari `mix.exs`.
+  defp versi_aplikasi do
+    case Application.spec(:ruang_karya, :vsn) do
+      nil -> "1.0.2"
+      versi -> to_string(versi)
+    end
   end
 end

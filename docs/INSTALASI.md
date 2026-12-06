@@ -4,6 +4,10 @@ Panduan ini menjelaskan cara menjalankan RUANGKARYA dari nol pada Linux, macOS,
 dan Windows. Seluruh langkah menggunakan perintah `mix`; tidak ada langkah yang
 memerlukan alat tambahan di luar Elixir, Erlang, dan MariaDB.
 
+Bila Anda hanya ingin mencoba aplikasinya secepat mungkin, lihat
+[MULAI_CEPAT.md](MULAI_CEPAT.md). Dokumen ini menjelaskan hal yang sama dengan
+lebih rinci, termasuk hal yang sering salah pada masing-masing sistem operasi.
+
 ## Prasyarat
 
 | Perangkat | Versi minimum | Catatan |
@@ -162,7 +166,7 @@ mix test
 Keluaran yang diharapkan berakhir dengan baris seperti:
 
 ```
-Result: 350 passed
+Result: 356 passed
 ```
 
 Bila jumlahnya berbeda, tidak masalah selama tidak ada kegagalan. Jumlah

@@ -189,11 +189,33 @@ defmodule RuangKarya.Storage.S3 do
 end
 ```
 
-2. Ubah konfigurasi:
+2. Ubah konfigurasi. Ada dua cara, pilih salah satu:
+
+   Langsung di berkas konfigurasi:
 
 ```elixir
 config :ruang_karya, RuangKarya.Storage, adapter: RuangKarya.Storage.S3
 ```
+
+   Atau lewat variabel lingkungan `STORAGE_ADAPTER` yang dibaca
+   `config/runtime.exs`. Variabel ini memetakan nama pendek ke modul, sehingga
+   adapter baru perlu ditambahkan pada daftar pemetaan tersebut:
+
+```elixir
+if adapter = System.get_env("STORAGE_ADAPTER") do
+  modul =
+    case adapter do
+      "local" -> RuangKarya.Storage.Local
+      lain -> raise "STORAGE_ADAPTER tidak dikenal: #{inspect(lain)}. Pilihan: local"
+    end
+
+  config :ruang_karya, RuangKarya.Storage, adapter: modul
+end
+```
+
+   Nilai yang tidak dikenal langsung menghentikan aplikasi saat mulai, bukan
+   diam-diam kembali ke penyimpanan lokal. Ini disengaja: salah konfigurasi pada
+   penyimpanan berarti berkas pengguna bisa hilang tanpa jejak.
 
 3. Tidak ada kode pemanggil yang perlu diubah. Jalur yang tersimpan di basis
    data adalah kunci objek, bukan jalur sistem berkas.

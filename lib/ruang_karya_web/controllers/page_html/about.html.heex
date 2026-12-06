@@ -1,19 +1,74 @@
 <Layouts.publik flash={@flash} current_scope={@current_scope}>
   <article class="mx-auto w-full max-w-3xl px-5 py-14 lg:py-20">
-    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-clay">Tentang</p>
+    <header class="flex flex-col items-start gap-5">
+      <div class="flex items-center gap-3">
+        <img
+          src={~p"/images/logo-terang-128.png"}
+          alt="Logo RUANGKARYA"
+          width="64"
+          height="64"
+          class="size-14 rounded-[0.85rem] dark:hidden"
+        />
+        <img
+          src={~p"/images/logo-gelap-128.png"}
+          alt=""
+          aria-hidden="true"
+          width="64"
+          height="64"
+          class="hidden size-14 rounded-[0.85rem] dark:block"
+        />
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-clay">Tentang</p>
+          <p class="mt-1 font-display text-sm font-semibold text-ink">RUANGKARYA</p>
+        </div>
+      </div>
 
-    <h1 class="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[2.75rem]">
-      Ruang kerja sosial untuk orang yang membuat sesuatu.
-    </h1>
+      <h1 class="font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[2.75rem]">
+        Ruang kerja sosial untuk orang yang membuat sesuatu.
+      </h1>
 
-    <p class="mt-6 text-[1.0625rem] leading-relaxed text-ink-soft">
-      RUANGKARYA dibuat karena dua hal yang sering hilang dari platform sosial modern:
-      konteks dan kesempatan kedua. Postingan lewat begitu saja, karya tidak pernah
-      dilihat sebagai proses, dan kritik berubah menjadi penilaian singkat tanpa arah.
-      Di sini keduanya dikembalikan.
-    </p>
+      <p class="text-[1.0625rem] leading-relaxed text-ink-soft">
+        RUANGKARYA dibuat karena dua hal yang sering hilang dari platform sosial modern:
+        konteks dan kesempatan kedua. Postingan lewat begitu saja, karya tidak pernah
+        dilihat sebagai proses, dan kritik berubah menjadi penilaian singkat tanpa arah.
+        Di sini keduanya dikembalikan.
+      </p>
 
-    <div class="mt-10 space-y-10">
+      <dl class="grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3">
+          <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+            Kreator
+          </dt>
+          <dd class="mt-1 font-display text-2xl font-semibold text-ink">
+            {format_angka(@jumlah_kreator)}
+          </dd>
+        </div>
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3">
+          <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+            Karya
+          </dt>
+          <dd class="mt-1 font-display text-2xl font-semibold text-ink">
+            {format_angka(@jumlah_karya)}
+          </dd>
+        </div>
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3">
+          <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+            Tulisan
+          </dt>
+          <dd class="mt-1 font-display text-2xl font-semibold text-ink">
+            {format_angka(@jumlah_tulisan)}
+          </dd>
+        </div>
+        <div class="rounded-[var(--radius-card)] border border-line bg-surface px-4 py-3">
+          <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-ink-muted">
+            Versi
+          </dt>
+          <dd class="mt-1 font-display text-2xl font-semibold text-ink">{@versi}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="mt-12 space-y-12">
       <section aria-labelledby="masalah">
         <h2 id="masalah" class="font-display text-xl font-semibold text-ink">
           Masalah yang ingin dijawab
@@ -30,6 +85,164 @@
             terlibat. Semuanya harus terbaca sebelum orang memutuskan untuk melamar.
           </p>
         </div>
+      </section>
+
+      <section aria-labelledby="kemampuan">
+        <h2 id="kemampuan" class="font-display text-xl font-semibold text-ink">
+          Yang bisa dilakukan di sini
+        </h2>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
+          Enam hal yang menjadi inti platform ini. Semuanya berfungsi pada aplikasi yang
+          berjalan, bukan kerangka kosong.
+        </p>
+        <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+          <li class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+            <p class="font-semibold text-ink">Menerbitkan karya</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-soft">
+              Teks, gambar tunggal, atau galeri, dengan tagar dan kategori. Setiap gambar
+              wajib punya teks alternatif.
+            </p>
+            <.link
+              navigate={~p"/explore"}
+              class="mt-2 inline-block text-sm font-medium text-accent hover:underline"
+            >
+              Jelajahi karya
+            </.link>
+          </li>
+          <li class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+            <p class="font-semibold text-ink">Meminta umpan balik</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-soft">
+              Kiriman dapat meminta masukan dengan jenis tertentu: UI/UX, tinjauan kode,
+              kritik desain, atau tinjauan fotografi.
+            </p>
+            <.link
+              navigate={~p"/feedback"}
+              class="mt-2 inline-block text-sm font-medium text-accent hover:underline"
+            >
+              Lihat permintaan terbuka
+            </.link>
+          </li>
+          <li class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+            <p class="font-semibold text-ink">Membangun portofolio</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-soft">
+              Proyek punya galeri, tonggak pencapaian, anggota dengan peran, dan pembaruan
+              berkala. Bukan sekadar kumpulan gambar.
+            </p>
+            <.link
+              navigate={~p"/projects"}
+              class="mt-2 inline-block text-sm font-medium text-accent hover:underline"
+            >
+              Lihat proyek
+            </.link>
+          </li>
+          <li class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+            <p class="font-semibold text-ink">Menemukan kolaborator</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-soft">
+              Peluang dibuka dengan peran dan keahlian yang dicari, lamaran dikirim, lalu
+              diterima atau ditolak. Semua tercatat.
+            </p>
+            <.link
+              navigate={~p"/collaborations"}
+              class="mt-2 inline-block text-sm font-medium text-accent hover:underline"
+            >
+              Lihat peluang
+            </.link>
+          </li>
+          <li class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+            <p class="font-semibold text-ink">Berbincang realtime</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-soft">
+              Pesan langsung dan grup dengan indikator menulis, tanda dibaca, reaksi, dan
+              lampiran gambar, lewat WebSocket.
+            </p>
+            <.link
+              navigate={~p"/messages"}
+              class="mt-2 inline-block text-sm font-medium text-accent hover:underline"
+            >
+              Buka pesan
+            </.link>
+          </li>
+          <li class="rounded-[var(--radius-card)] border border-line bg-surface p-4">
+            <p class="font-semibold text-ink">Mencari dengan tenang</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-soft">
+              Pencarian gabungan untuk kiriman, proyek, dan pengguna, dengan hasil yang
+              dikelompokkan dan dapat disaring.
+            </p>
+            <.link
+              navigate={~p"/search"}
+              class="mt-2 inline-block text-sm font-medium text-accent hover:underline"
+            >
+              Mulai mencari
+            </.link>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="cara-kerja">
+        <h2 id="cara-kerja" class="font-display text-xl font-semibold text-ink">
+          Bagaimana alurnya
+        </h2>
+        <ol class="mt-4 space-y-4">
+          <li class="flex gap-3">
+            <span
+              class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent"
+              aria-hidden="true"
+            >
+              1
+            </span>
+            <div>
+              <p class="font-semibold text-ink">Buat akun dan lengkapi profil</p>
+              <p class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+                Verifikasi surel, lalu isi keahlian, lokasi, dan tautan karya. Profil boleh
+                disetel publik atau hanya untuk pengikut.
+              </p>
+            </div>
+          </li>
+          <li class="flex gap-3">
+            <span
+              class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent"
+              aria-hidden="true"
+            >
+              2
+            </span>
+            <div>
+              <p class="font-semibold text-ink">Terbitkan karya atau proyek</p>
+              <p class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+                Kiriman untuk pembaruan cepat, proyek untuk sesuatu yang berjalan lama dan
+                punya tonggak.
+              </p>
+            </div>
+          </li>
+          <li class="flex gap-3">
+            <span
+              class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent"
+              aria-hidden="true"
+            >
+              3
+            </span>
+            <div>
+              <p class="font-semibold text-ink">Minta masukan yang spesifik</p>
+              <p class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+                Tandai jenis masukan yang diinginkan. Masukan yang membantu dapat ditandai,
+                dan permintaan ditutup setelah cukup.
+              </p>
+            </div>
+          </li>
+          <li class="flex gap-3">
+            <span
+              class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent"
+              aria-hidden="true"
+            >
+              4
+            </span>
+            <div>
+              <p class="font-semibold text-ink">Berkolaborasi</p>
+              <p class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+                Ajukan diri pada peluang, atau buka peluang sendiri. Setelah diterima,
+                percakapan berlanjut di pesan dan status proyek ikut diperbarui.
+              </p>
+            </div>
+          </li>
+        </ol>
       </section>
 
       <section aria-labelledby="prinsip">
@@ -49,7 +262,7 @@
             <dd class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
               Struktur judul, label formulir, indikator fokus, kontras warna, dan
               dukungan pembaca layar diperiksa sejak komponen pertama dibuat, bukan
-              setelah aplikasi selesai.
+              setelah aplikasi selesai. Targetnya WCAG 2.2 AA.
             </dd>
           </div>
           <div>
@@ -63,10 +276,80 @@
             <dt class="font-semibold text-ink">Data milik pengguna</dt>
             <dd class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
               Akun dapat dinonaktifkan atau dihapus permanen beserta seluruh datanya.
-              Tidak ada penjualan data dan tidak ada pelacak pihak ketiga.
+              Tidak ada penjualan data, tidak ada pelacak pihak ketiga, dan tidak ada
+              permintaan ke layanan luar saat halaman dibuka.
+            </dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink">Tidak ada tombol mati</dt>
+            <dd class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Setiap tombol yang terlihat memanggil fungsi yang nyata. Bila sebuah
+              kemampuan belum ada, tombolnya tidak dipasang — bukan dipasang lalu
+              diam saja saat ditekan.
             </dd>
           </div>
         </dl>
+      </section>
+
+      <section aria-labelledby="identitas">
+        <h2 id="identitas" class="font-display text-xl font-semibold text-ink">
+          Identitas visual
+        </h2>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
+          Gaya yang dituju adalah editorial modern: banyak ruang kosong, tipografi judul
+          berkarakter, dan warna yang tenang. Judul memakai Fraunces, teks antarmuka
+          memakai Inter, keduanya disajikan dari server sendiri tanpa CDN.
+        </p>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
+          Mode terang dan gelap dirancang terpisah, bukan hasil pembalikan warna. Nilai
+          aksen di bawah sudah digelapkan dari warna aslinya agar teks di atasnya tetap
+          lolos kontras 4,5:1.
+        </p>
+
+        <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <li class="overflow-hidden rounded-[var(--radius-card)] border border-line">
+            <div class="h-14 border-b border-line bg-[#202b43]" aria-hidden="true"></div>
+            <div class="bg-surface px-3 py-2">
+              <p class="text-sm font-medium text-ink">Midnight Navy</p>
+              <p class="font-mono text-xs text-ink-muted">#202B43</p>
+            </div>
+          </li>
+          <li class="overflow-hidden rounded-[var(--radius-card)] border border-line">
+            <div class="h-14 border-b border-line bg-[#f5f3ee]" aria-hidden="true"></div>
+            <div class="bg-surface px-3 py-2">
+              <p class="text-sm font-medium text-ink">Warm Canvas</p>
+              <p class="font-mono text-xs text-ink-muted">#F5F3EE</p>
+            </div>
+          </li>
+          <li class="overflow-hidden rounded-[var(--radius-card)] border border-line">
+            <div class="h-14 border-b border-line bg-[#5b44a6]" aria-hidden="true"></div>
+            <div class="bg-surface px-3 py-2">
+              <p class="text-sm font-medium text-ink">Lavender</p>
+              <p class="font-mono text-xs text-ink-muted">#5B44A6</p>
+            </div>
+          </li>
+          <li class="overflow-hidden rounded-[var(--radius-card)] border border-line">
+            <div class="h-14 border-b border-line bg-[#a0642f]" aria-hidden="true"></div>
+            <div class="bg-surface px-3 py-2">
+              <p class="text-sm font-medium text-ink">Soft Clay</p>
+              <p class="font-mono text-xs text-ink-muted">#A0642F</p>
+            </div>
+          </li>
+          <li class="overflow-hidden rounded-[var(--radius-card)] border border-line">
+            <div class="h-14 border-b border-line bg-[#3f5c51]" aria-hidden="true"></div>
+            <div class="bg-surface px-3 py-2">
+              <p class="text-sm font-medium text-ink">Sage Green</p>
+              <p class="font-mono text-xs text-ink-muted">#3F5C51</p>
+            </div>
+          </li>
+          <li class="overflow-hidden rounded-[var(--radius-card)] border border-line">
+            <div class="h-14 border-b border-line bg-[#1c2436]" aria-hidden="true"></div>
+            <div class="bg-surface px-3 py-2">
+              <p class="text-sm font-medium text-ink">Ink</p>
+              <p class="font-mono text-xs text-ink-muted">#1C2436</p>
+            </div>
+          </li>
+        </ul>
       </section>
 
       <section aria-labelledby="teknologi">
@@ -92,11 +375,11 @@
             <tbody class="divide-y divide-line bg-surface">
               <tr>
                 <th scope="row" class="px-4 py-2.5 font-medium text-ink">Bahasa</th>
-                <td class="px-4 py-2.5 text-ink-soft">Elixir, Erlang/OTP</td>
+                <td class="px-4 py-2.5 text-ink-soft">Elixir 1.20, Erlang/OTP 29</td>
               </tr>
               <tr>
                 <th scope="row" class="px-4 py-2.5 font-medium text-ink">Kerangka web</th>
-                <td class="px-4 py-2.5 text-ink-soft">Phoenix, Phoenix LiveView</td>
+                <td class="px-4 py-2.5 text-ink-soft">Phoenix 1.8, Phoenix LiveView 1.2</td>
               </tr>
               <tr>
                 <th scope="row" class="px-4 py-2.5 font-medium text-ink">Basis data</th>
@@ -104,27 +387,150 @@
               </tr>
               <tr>
                 <th scope="row" class="px-4 py-2.5 font-medium text-ink">Gaya</th>
-                <td class="px-4 py-2.5 text-ink-soft">Tailwind CSS</td>
+                <td class="px-4 py-2.5 text-ink-soft">Tailwind CSS 4</td>
               </tr>
               <tr>
                 <th scope="row" class="px-4 py-2.5 font-medium text-ink">Realtime</th>
                 <td class="px-4 py-2.5 text-ink-soft">Phoenix PubSub, Phoenix Presence</td>
               </tr>
               <tr>
+                <th scope="row" class="px-4 py-2.5 font-medium text-ink">Server HTTP</th>
+                <td class="px-4 py-2.5 text-ink-soft">Bandit</td>
+              </tr>
+              <tr>
                 <th scope="row" class="px-4 py-2.5 font-medium text-ink">Pengujian</th>
-                <td class="px-4 py-2.5 text-ink-soft">ExUnit</td>
+                <td class="px-4 py-2.5 text-ink-soft">ExUnit, Phoenix.LiveViewTest</td>
               </tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section aria-labelledby="lisensi">
-        <h2 id="lisensi" class="font-display text-xl font-semibold text-ink">Lisensi</h2>
+      <section aria-labelledby="tanya-jawab">
+        <h2 id="tanya-jawab" class="font-display text-xl font-semibold text-ink">
+          Pertanyaan yang sering muncul
+        </h2>
+
+        <div class="mt-4 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+          <details class="group px-4 py-3">
+            <summary class="cursor-pointer list-none font-medium text-ink marker:content-none">
+              <span class="flex items-center justify-between gap-3">
+                Apakah ini purwarupa?
+                <span class="text-ink-muted transition group-open:rotate-45" aria-hidden="true">+</span>
+              </span>
+            </summary>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Bukan. Setiap tombol memanggil fungsi nyata, setiap halaman punya keadaan
+              memuat, kosong, dan galat, dan setiap aksi yang mengubah data diperiksa
+              otorisasinya di server. Ada 356 uji otomatis yang menjaga perilakunya.
+            </p>
+          </details>
+
+          <details class="group px-4 py-3">
+            <summary class="cursor-pointer list-none font-medium text-ink marker:content-none">
+              <span class="flex items-center justify-between gap-3">
+                Apakah datanya dijual atau dilacak?
+                <span class="text-ink-muted transition group-open:rotate-45" aria-hidden="true">+</span>
+              </span>
+            </summary>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Tidak. Tidak ada skrip analitik, tidak ada piksel pelacak, dan tidak ada
+              permintaan ke domain luar saat halaman dibuka. Huruf dan ikon disajikan
+              dari server ini sendiri.
+            </p>
+          </details>
+
+          <details class="group px-4 py-3">
+            <summary class="cursor-pointer list-none font-medium text-ink marker:content-none">
+              <span class="flex items-center justify-between gap-3">
+                Kenapa tidak ada aplikasi ponsel?
+                <span class="text-ink-muted transition group-open:rotate-45" aria-hidden="true">+</span>
+              </span>
+            </summary>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Antarmuka sudah responsif dan diuji pada lebar layar ponsel, tetapi belum
+              ada aplikasi native. Seluruh halaman berjalan di peramban tanpa perlu
+              memasang apa pun.
+            </p>
+          </details>
+
+          <details class="group px-4 py-3">
+            <summary class="cursor-pointer list-none font-medium text-ink marker:content-none">
+              <span class="flex items-center justify-between gap-3">
+                Bolehkah saya memakai kodenya?
+                <span class="text-ink-muted transition group-open:rotate-45" aria-hidden="true">+</span>
+              </span>
+            </summary>
+            <p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Boleh, dengan lisensi AGPL-3.0. Anda bebas memakai, mempelajari, dan
+              mengubahnya. Bila versi modifikasi dijalankan sebagai layanan jaringan,
+              kode modifikasinya harus dibuka dengan lisensi yang sama.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section aria-labelledby="dokumentasi">
+        <h2 id="dokumentasi" class="font-display text-xl font-semibold text-ink">
+          Dokumentasi
+        </h2>
         <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
-          Kode sumber RUANGKARYA dirilis dengan lisensi <abbr title="Affero General Public License versi 3">AGPL-3.0</abbr>. Anda bebas
-          memakai, mempelajari, dan mengubahnya, dengan kewajiban membuka kembali kode
-          bila versi modifikasi dijalankan sebagai layanan jaringan.
+          Seluruh dokumentasi ditulis dalam Bahasa Indonesia dan disimpan di dalam
+          repositori. Yang paling sering dibutuhkan:
+        </p>
+        <ul class="mt-4 grid gap-2 text-[0.9375rem] sm:grid-cols-2">
+          <li>
+            <a
+              href="https://github.com/hairift/Ruang-Karya-Media/blob/main/docs/MULAI_CEPAT.md"
+              class="text-accent hover:underline"
+              rel="noopener"
+            >
+              Mulai cepat — menjalankan aplikasi
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/hairift/Ruang-Karya-Media/blob/main/docs/FITUR.md"
+              class="text-accent hover:underline"
+              rel="noopener"
+            >
+              Fitur — apa saja yang tersedia
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/hairift/Ruang-Karya-Media/blob/main/docs/ARSITEKTUR.md"
+              class="text-accent hover:underline"
+              rel="noopener"
+            >
+              Arsitektur — bagaimana disusun
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://github.com/hairift/Ruang-Karya-Media/blob/main/docs/PANDUAN_PENGGUNA.md"
+              class="text-accent hover:underline"
+              rel="noopener"
+            >
+              Panduan pengguna — cara memakai
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="kredit">
+        <h2 id="kredit" class="font-display text-xl font-semibold text-ink">
+          Kredit dan lisensi
+        </h2>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
+          RUANGKARYA dikembangkan oleh
+          <strong class="font-semibold text-ink">Muhammad Arif Triyana</strong>
+          pada Program Studi Teknik Informatika, Universitas Catur Insan Cendekia (UCIC)
+          Cirebon. Kode sumbernya dirilis dengan lisensi <abbr title="Affero General Public License versi 3">AGPL-3.0</abbr>.
+        </p>
+        <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+          Versi {@versi}. Antarmuka berbahasa Indonesia, dengan mode terang dan gelap yang
+          dirancang terpisah.
         </p>
         <div class="mt-5 flex flex-wrap gap-3">
           <a

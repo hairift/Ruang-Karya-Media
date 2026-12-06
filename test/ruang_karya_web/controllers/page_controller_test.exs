@@ -30,7 +30,9 @@ defmodule RuangKaryaWeb.PageControllerTest do
     html = html_response(conn, 200)
 
     assert html =~ "Tentang RUANGKARYA"
-    assert html =~ "Lisensi"
+    assert html =~ "Prinsip yang dipegang"
+    assert html =~ "Kredit dan lisensi"
+    assert html =~ "AGPL-3.0"
   end
 
   test "halaman muka menyertakan tautan lewati ke konten", %{conn: conn} do

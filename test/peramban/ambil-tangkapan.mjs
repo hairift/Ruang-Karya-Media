@@ -22,7 +22,7 @@ async function sesi({ email = null, lebar = 1440, tinggi = 950, tema = "light" }
     } catch (_) {}
   }, tema)
   if (email) {
-    await p.goto(`${AKAR}/users/log-in`, { waitUntil: "networkidle" })
+    await p.goto(`${AKAR}/users/log-in`, { waitUntil: "load", timeout: 60000 })
     await p.fill('input[name="user[email]"]', email)
     await p.fill('input[name="user[password]"]', DOKUMEN)
     await p.click('form button[type="submit"]')
@@ -32,7 +32,7 @@ async function sesi({ email = null, lebar = 1440, tinggi = 950, tema = "light" }
 }
 
 async function potret(p, jalur, nama, tunggu = 1200) {
-  await p.goto(`${AKAR}${jalur}`, { waitUntil: "networkidle" })
+  await p.goto(`${AKAR}${jalur}`, { waitUntil: "load", timeout: 60000 })
   await p.waitForTimeout(tunggu)
   await p.screenshot({ path: `${OUT}/${nama}.png` })
   console.log("ok", nama, "←", jalur)
@@ -50,6 +50,11 @@ async function potret(p, jalur, nama, tunggu = 1200) {
   await potret(p, "/explore", "jelajah-tamu")
   await potret(p, "/users/log-in", "masuk")
   await potret(p, "/users/register", "daftar")
+  await potret(p, "/about", "tentang")
+  await p.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"))
+  await p.waitForTimeout(600)
+  await p.screenshot({ path: `${OUT}/tentang-gelap.png` })
+  console.log("ok tentang-gelap")
   await ctx.close()
 }
 

@@ -1,10 +1,38 @@
-# RuangKarya
+<div align="center">
 
-Platform jejaring sosial untuk pekerja kreatif. Tempat memperlihatkan karya, menerima kritik yang membangun, membangun portofolio proyek, dan menemukan kolaborator.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-lengkap-gelap.png">
+  <img src="docs/assets/logo-lengkap-terang.png" alt="RUANGKARYA — Your Space to Create" width="320">
+</picture>
 
-Dibangun dengan Elixir, Phoenix Framework, Phoenix LiveView, dan MariaDB. Antarmuka berbahasa Indonesia, dengan mode terang dan gelap yang dirancang terpisah, bukan hasil pembalikan warna.
+# RUANGKARYA
+
+**Ruang kerja sosial untuk orang yang membuat sesuatu.**
+
+Platform jejaring sosial untuk pekerja kreatif: tempat memperlihatkan karya,
+menerima kritik yang membangun, membangun portofolio proyek, dan menemukan
+kolaborator.
+
+[![Elixir](https://img.shields.io/badge/Elixir-1.20-4B275F?logo=elixir&logoColor=white)](https://elixir-lang.org/)
+[![Phoenix](https://img.shields.io/badge/Phoenix-1.8-FD4F00?logo=phoenixframework&logoColor=white)](https://www.phoenixframework.org/)
+[![LiveView](https://img.shields.io/badge/Phoenix%20LiveView-1.2-6E4AFF)](https://hexdocs.pm/phoenix_live_view)
+[![MariaDB](https://img.shields.io/badge/MariaDB-11.4%2B-003545?logo=mariadb&logoColor=white)](https://mariadb.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Uji](https://img.shields.io/badge/uji-356%20lulus-2ea44f)](#12-pengujian)
+[![Cakupan](https://img.shields.io/badge/cakupan-72%2C75%25-1f6feb)](#12-pengujian)
+[![Lisensi](https://img.shields.io/badge/lisensi-AGPL--3.0-b31b1b)](LICENSE)
+
+[Fitur](#3-fitur) · [Tangkapan layar](#2-tangkapan-layar) · [Instalasi](#8-instalasi) · [Dokumentasi](docs/README.md) · [Kontribusi](#20-kontribusi)
+
+</div>
+
+---
+
+Antarmuka berbahasa Indonesia, dengan mode terang dan gelap yang dirancang
+terpisah, bukan hasil pembalikan warna.
 
 ![Beranda RuangKarya](docs/screenshots/beranda.png)
+
 
 ## Daftar isi
 
@@ -50,6 +78,10 @@ Seluruh tangkapan layar diambil dari aplikasi yang benar-benar berjalan dengan d
 | Beranda publik | Masuk | Daftar |
 | --- | --- | --- |
 | ![Beranda publik](docs/screenshots/beranda-publik.png) | ![Masuk](docs/screenshots/masuk.png) | ![Daftar](docs/screenshots/daftar.png) |
+
+| Tentang | Tentang (mode gelap) |
+| --- | --- |
+| ![Halaman tentang](docs/screenshots/tentang.png) | ![Halaman tentang mode gelap](docs/screenshots/tentang-gelap.png) |
 
 ### Umpan dan penemuan
 
@@ -494,28 +526,54 @@ Ikon memakai Lucide sebagai SVG sebaris, sehingga warnanya mengikuti `currentCol
 
 ## 18. Dokumentasi
 
-Seluruh dokumentasi berada di `docs/`, dalam Bahasa Indonesia.
+Seluruh dokumentasi berada di `docs/`, dalam Bahasa Indonesia. Mulailah dari
+[`docs/README.md`](docs/README.md) yang memetakan setiap dokumen menurut jalur
+pembaca: yang ingin mencoba, yang ingin memahami kode, yang ingin memasang di
+server, dan yang mengelola komunitas.
+
+### Pengenalan
 
 | Berkas | Isi |
 | --- | --- |
-| `ARSITEKTUR.md` | Lapisan aplikasi, alasan desain, alur data |
-| `INSTALASI.md` | Penyiapan di Windows, macOS, dan Linux |
-| `KONFIGURASI.md` | Setiap kunci konfigurasi dan variabel lingkungan |
-| `DATABASE.md` | Setiap tabel dan kolom, indeks, kunci asing |
-| `ERD.md` | Diagram relasi entitas |
-| `STRUKTUR_PROJECT.md` | Peran setiap direktori dan berkas |
-| `FITUR.md` | Daftar fitur dan cara memakainya |
-| `AUTENTIKASI.md` | Alur masuk, token, sesi, keamanan akun |
-| `REALTIME.md` | Topik PubSub, Presence, alur pesan |
-| `STORAGE.md` | Abstraksi penyimpanan, validasi, penggantian adapter |
-| `KEAMANAN.md` | Kendali keamanan dan cara memverifikasinya |
-| `AKSESIBILITAS.md` | Target WCAG, pengujian, rasio kontras |
-| `TESTING.md` | Strategi uji, struktur berkas, cakupan |
-| `DEPLOYMENT.md` | Rilis OTP, systemd, Nginx, Docker |
-| `TROUBLESHOOTING.md` | Masalah nyata dan solusinya |
-| `PANDUAN_PENGGUNA.md` | Panduan untuk pengguna akhir |
-| `PANDUAN_ADMIN.md` | Panduan untuk moderator dan administrator |
-| `KONTRIBUSI.md` | Alur kerja, standar kode, pengajuan perubahan |
+| [`README.md`](docs/README.md) | Indeks dokumentasi dan jalur baca |
+| [`MULAI_CEPAT.md`](docs/MULAI_CEPAT.md) | Enam perintah sampai aplikasi berjalan |
+| [`FITUR.md`](docs/FITUR.md) | Daftar fitur dan cara memakainya |
+| [`FAQ.md`](docs/FAQ.md) | Pertanyaan umum beserta jawaban singkat |
+
+### Teknis
+
+| Berkas | Isi |
+| --- | --- |
+| [`ARSITEKTUR.md`](docs/ARSITEKTUR.md) | Lapisan aplikasi, alasan desain, alur data |
+| [`STRUKTUR_PROJECT.md`](docs/STRUKTUR_PROJECT.md) | Peran setiap direktori dan berkas |
+| [`PANDUAN_DEVELOPER.md`](docs/PANDUAN_DEVELOPER.md) | Konvensi kode, pola LiveView, cara menambah fitur |
+| [`API.md`](docs/API.md) | Rute HTTP, peristiwa LiveView, topik PubSub, batas unggahan |
+| [`DATABASE.md`](docs/DATABASE.md) | Setiap tabel dan kolom, indeks, kunci asing |
+| [`ERD.md`](docs/ERD.md) | Diagram relasi entitas |
+| [`AUTENTIKASI.md`](docs/AUTENTIKASI.md) | Alur masuk, token, sesi, keamanan akun |
+| [`REALTIME.md`](docs/REALTIME.md) | Topik PubSub, Presence, alur pesan |
+| [`STORAGE.md`](docs/STORAGE.md) | Abstraksi penyimpanan, validasi, penggantian adapter |
+| [`TESTING.md`](docs/TESTING.md) | Strategi uji, struktur berkas, cakupan |
+
+### Operasional
+
+| Berkas | Isi |
+| --- | --- |
+| [`INSTALASI.md`](docs/INSTALASI.md) | Penyiapan di Windows, macOS, dan Linux |
+| [`KONFIGURASI.md`](docs/KONFIGURASI.md) | Setiap kunci konfigurasi dan variabel lingkungan |
+| [`DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Rilis OTP, systemd, Nginx, Docker |
+| [`KEAMANAN.md`](docs/KEAMANAN.md) | Kendali keamanan dan cara memverifikasinya |
+| [`AKSESIBILITAS.md`](docs/AKSESIBILITAS.md) | Target WCAG, pengujian, rasio kontras |
+| [`TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Masalah nyata dan solusinya |
+| [`LISENSI_PIHAK_KETIGA.md`](docs/LISENSI_PIHAK_KETIGA.md) | Lisensi setiap dependensi dan aset |
+
+### Penggunaan
+
+| Berkas | Isi |
+| --- | --- |
+| [`PANDUAN_PENGGUNA.md`](docs/PANDUAN_PENGGUNA.md) | Panduan untuk pengguna akhir |
+| [`PANDUAN_ADMIN.md`](docs/PANDUAN_ADMIN.md) | Panduan untuk moderator dan administrator |
+| [`KONTRIBUSI.md`](docs/KONTRIBUSI.md) | Alur kerja, standar kode, pengajuan perubahan |
 
 ## 19. Deployment
 

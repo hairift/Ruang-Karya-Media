@@ -8,6 +8,47 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/), dan p
 
 Belum ada perubahan.
 
+## [1.0.2] - 2026-12-06
+
+Rilis dokumentasi. Tidak ada perubahan perilaku pada fitur yang sudah ada,
+kecuali satu variabel konfigurasi yang sebelumnya tidak berpengaruh.
+
+### Ditambahkan
+
+**Dokumentasi**
+
+- `docs/README.md` sebagai pusat dokumentasi, memetakan setiap dokumen menurut
+  empat jalur pembaca: yang ingin mencoba, memahami kode, memasang di server,
+  dan mengelola komunitas.
+- Lima dokumen baru: `MULAI_CEPAT.md`, `API.md`, `PANDUAN_DEVELOPER.md`,
+  `LISENSI_PIHAK_KETIGA.md`, dan `FAQ.md`. Jumlah dokumen menjadi 24 berkas.
+- Logo pada kepala README, disajikan lewat `<picture>` dengan varian terang dan
+  gelap sesuai tema GitHub, beserta lencana versi, lisensi, jumlah uji, dan
+  cakupan.
+- `docs/assets/` berisi logo lengkap dan ikon dengan latar transparan, dihasilkan
+  dari berkas presentasi logo asli.
+- Dua tangkapan layar baru: `tentang.png` dan `tentang-gelap.png`.
+
+**Halaman Tentang**
+
+- Logo, angka platform yang diambil langsung dari basis data, dan versi aplikasi
+  yang dibaca dari metadata sehingga tidak pernah berbeda dari `mix.exs`.
+- Rincian enam kemampuan inti, alur pemakaian empat langkah, contoh warna
+  identitas visual beserta nilai heksanya, tanya jawab, dan kredit penulis.
+- Tautan ke dokumentasi yang paling sering dibutuhkan.
+
+### Diubah
+
+- `STORAGE_ADAPTER` kini benar-benar dibaca `config/runtime.exs`. Sebelumnya
+  variabel itu hanya tercantum di `.env.example` tanpa efek apa pun. Nilai yang
+  tidak dikenal menghentikan aplikasi saat mulai, bukan diam-diam kembali ke
+  penyimpanan lokal.
+- `INSTALASI.md` menyebut jumlah uji yang benar dan menautkan `MULAI_CEPAT.md`.
+- `STORAGE.md` menjelaskan dua cara mengganti adapter penyimpanan.
+- `test/peramban/ambil-tangkapan.mjs` menunggu peristiwa `load` alih-alih
+  `networkidle`, yang tidak andal ketika pengawas kode pengembangan berjalan,
+  dan ikut mengambil tangkapan halaman Tentang.
+
 ## [1.0.1] - 2026-12-06
 
 Rilis perbaikan. Seluruh modul tetap berfungsi; rilis ini menutup cacat

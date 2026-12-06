@@ -23,6 +23,20 @@ end
 config :ruang_karya, RuangKaryaWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
+# Adapter penyimpanan berkas. Variabel ini dibaca di sini agar nilainya pada
+# `.env.example` benar-benar berpengaruh, bukan sekadar dokumentasi. Saat ini
+# hanya `local` yang tersedia; penambahan adapter S3 cukup menambah cabang baru
+# tanpa mengubah pemanggil di lapisan context.
+if adapter = System.get_env("STORAGE_ADAPTER") do
+  modul =
+    case adapter do
+      "local" -> RuangKarya.Storage.Local
+      lain -> raise "STORAGE_ADAPTER tidak dikenal: #{inspect(lain)}. Pilihan: local"
+    end
+
+  config :ruang_karya, RuangKarya.Storage, adapter: modul
+end
+
 if config_env() == :dev do
   # Reload browser tabs when matching files change.
   config :ruang_karya, RuangKaryaWeb.Endpoint,
