@@ -10,8 +10,11 @@ Dokumen ini menjelaskan strategi pengujian RuangKarya, struktur berkas uji, cara
 | Basis data uji | MariaDB, basis data `ruang_karya_test` |
 | Berkas uji | 29 berkas |
 | Jumlah uji | 350 uji |
+| Cakupan baris | 72,36 persen, dengan ambang minimum 70 persen yang ditegakkan `mix test --cover` |
 | Status | Seluruh uji lulus, tanpa peringatan kompilasi |
 | Isolasi | Setiap uji berjalan dalam transaksi yang di-*rollback* (sandbox Ecto) |
+
+Cakupan 72 persen dihitung atas seluruh modul, termasuk templat HEEx yang dirender LiveView. Angka ini bukan tujuan akhir: ambang 70 dipilih agar penurunan cakupan yang tidak disengaja menggagalkan CI, tanpa memaksa penulisan uji yang hanya mengejar angka. Modul inti seperti `Accounts`, `Posts`, `Messaging`, `Notifications`, `FeedLive`, `UserAuth`, dan `Plugs.Keamanan` berada di atas 90 persen.
 
 Uji tidak pernah di-*skip* atau dikosongkan untuk membuat hasil tampak hijau. Setiap uji menyentuh kode produksi melalui API publik konteks, *controller*, atau LiveView.
 
@@ -230,7 +233,8 @@ Berkas `.github/workflows/ci.yml` menjalankan pada setiap *push* dan *pull reque
 3. `mix deps.get` dan `mix ecto.create`/`mix ecto.migrate`.
 4. `mix format --check-formatted`.
 5. `mix compile --warnings-as-errors`.
-6. `mix test`.
+6. `mix test --cover`, dengan ambang cakupan 70 persen.
+7. Laporan cakupan diunggah sebagai artefak.
 
 Kegagalan pada langkah mana pun menggagalkan alur kerja. Tidak ada langkah yang dibuat selalu lulus.
 

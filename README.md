@@ -394,6 +394,8 @@ mix precommit            # format, compile --warnings-as-errors, test
 | Keamanan | 1 | 15 |
 | **Total** | **29** | **350** |
 
+Cakupan baris 72,36 persen, dengan ambang minimum 70 persen yang ditegakkan oleh `mix test --cover`. Angka ini dihitung atas seluruh modul, termasuk templat HEEx. Modul inti seperti `Accounts`, `Posts`, `Messaging`, `Notifications`, `FeedLive`, `UserAuth`, dan `Plugs.Keamanan` berada di atas 90 persen.
+
 Cakupan mencakup jalur berhasil dan jalur gagal, otorisasi dari sisi pemilik dan bukan pemilik, validasi unggahan berbasis *magic byte*, header CSP dengan nonce per permintaan, pembatasan percobaan masuk, dan perlindungan IDOR.
 
 Tidak ada uji yang di-*skip* untuk membuat hasil tampak hijau.
