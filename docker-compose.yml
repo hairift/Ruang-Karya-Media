@@ -1,0 +1,56 @@
+# Lingkungan percobaan dengan Docker.
+#
+#   docker compose up -d
+#   docker compose exec app bin/ruang_karya eval "RuangKarya.Release.migrate()"
+#   docker compose logs -f app
+#
+# Berkas ini tidak dipakai di produksi. Untuk produksi, lihat docs/DEPLOYMENT.md.
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: sandi-root-contoh
+      MARIADB_DATABASE: ruangkarya_dev
+      MARIADB_USER: ruangkarya
+      MARIADB_PASSWORD: ruangkarya_dev
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      args:
+        ELIXIR_VERSION: "1.20.5"
+        OTP_VERSION: "29.0"
+        DEBIAN_VERSION: "bookworm-20250630-slim"
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ecto://ruangkarya:ruangkarya_dev@db/ruangkarya_dev
+      SECRET_KEY_BASE: ganti-dengan-keluaran-mix-phx-gen-secret
+      PHX_HOST: localhost
+      PHX_SERVER: "true"
+      PORT: "4000"
+      POOL_SIZE: "10"
+    volumes:
+      - uploads:/app/priv/static/uploads
+    ports:
+      - "4000:4000"
+
+volumes:
+  db_data:
+  uploads:

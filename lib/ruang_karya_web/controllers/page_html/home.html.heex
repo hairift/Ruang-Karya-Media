@@ -1,0 +1,296 @@
+<Layouts.publik flash={@flash} current_scope={@current_scope}>
+  <%!-- ====================== HERO ====================== --%>
+  <section class="border-b border-line">
+    <div class="mx-auto grid w-full max-w-6xl gap-12 px-5 pb-16 pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:pb-24 lg:pt-20">
+      <div class="max-w-xl">
+        <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-clay">
+          <span class="h-px w-8 bg-clay" aria-hidden="true"></span> Ruang untuk karya
+        </p>
+
+        <h1 class="mt-6 font-display text-[2.5rem] font-semibold leading-[1.06] tracking-tight text-ink sm:text-[3.25rem] lg:text-[3.5rem]">
+          Karya yang baik<br class="hidden sm:block" /> tumbuh dari<br class="hidden sm:block" />
+          <span class="text-accent">percakapan yang baik.</span>
+        </h1>
+
+        <p class="mt-6 max-w-lg text-[1.0625rem] leading-relaxed text-ink-soft">
+          RUANGKARYA adalah ruang kerja sosial untuk kreator, developer, dan desainer.
+          Bagikan proses, susun portofolio, minta umpan balik yang sungguh membaca,
+          lalu temukan rekan untuk proyek berikutnya.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <.link navigate={~p"/users/register"} class="rk-btn rk-btn-primary rk-btn-lg">
+            Mulai berkarya
+            <RuangKaryaWeb.Components.Icon.icon name="arrow-right" class="size-4" />
+          </.link>
+          <.link navigate={~p"/explore"} class="rk-btn rk-btn-secondary rk-btn-lg">
+            Jelajahi karya
+          </.link>
+        </div>
+
+        <dl class="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6">
+          <div>
+            <dt class="text-xs uppercase tracking-wider text-ink-muted">Kreator</dt>
+            <dd class="mt-1 font-display text-2xl font-semibold text-ink">
+              {format_angka(@jumlah_kreator)}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase tracking-wider text-ink-muted">Proyek</dt>
+            <dd class="mt-1 font-display text-2xl font-semibold text-ink">
+              {format_angka(@jumlah_karya)}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs uppercase tracking-wider text-ink-muted">Tulisan</dt>
+            <dd class="mt-1 font-display text-2xl font-semibold text-ink">
+              {format_angka(@jumlah_tulisan)}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <%!-- Kolom kanan: contoh tampilan umpan --%>
+      <div class="relative">
+        <div
+          class="absolute -inset-x-4 -top-6 hidden h-40 rounded-full bg-accent-soft/60 blur-3xl lg:block"
+          aria-hidden="true"
+        >
+        </div>
+
+        <div class="relative space-y-3">
+          <article class="rk-card p-5">
+            <div class="flex items-center gap-3">
+              <span class="flex size-9 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">
+                AR
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-ink">Ayu Rahmawati</p>
+                <p class="text-xs text-ink-muted">@ayurahma · 12 menit lalu</p>
+              </div>
+              <span class="rk-badge rk-badge-clay ml-auto">
+                <RuangKaryaWeb.Components.Icon.icon name="message-circle" class="size-3" />
+                Kritik desain
+              </span>
+            </div>
+
+            <p class="mt-3 text-sm leading-relaxed text-ink-soft">
+              Sudah tiga iterasi untuk halaman detail produk ini. Yang berubah paling
+              banyak justru hierarki tipografinya, bukan warnanya. Pendapat?
+            </p>
+
+            <div class="mt-3 grid grid-cols-2 gap-1.5" aria-hidden="true">
+              <div class="aspect-[4/3] rounded-[var(--radius-field)] bg-surface-2"></div>
+              <div class="aspect-[4/3] rounded-[var(--radius-field)] bg-surface-3"></div>
+            </div>
+
+            <div class="mt-3 flex items-center gap-4 border-t border-line pt-2.5 text-xs text-ink-muted">
+              <span class="flex items-center gap-1.5">
+                <RuangKaryaWeb.Components.Icon.icon name="heart" class="size-3.5" /> 48
+              </span>
+              <span class="flex items-center gap-1.5">
+                <RuangKaryaWeb.Components.Icon.icon name="message-circle" class="size-3.5" /> 12
+              </span>
+              <span class="flex items-center gap-1.5">
+                <RuangKaryaWeb.Components.Icon.icon name="check-check" class="size-3.5" />
+                4 masukan
+              </span>
+            </div>
+          </article>
+
+          <article class="rk-card ml-6 p-5 lg:ml-10">
+            <div class="flex items-center gap-3">
+              <span class="flex size-9 items-center justify-center rounded-full bg-sage-soft text-xs font-semibold text-sage">
+                BP
+              </span>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-ink">Bagas Prakoso</p>
+                <p class="text-xs text-ink-muted">@bagasp · 1 jam lalu</p>
+              </div>
+              <span class="rk-badge rk-badge-sage ml-auto">Proyek</span>
+            </div>
+            <p class="mt-3 text-sm font-semibold text-ink">Papan pemantau kualitas udara</p>
+            <p class="mt-1 text-sm leading-relaxed text-ink-muted">
+              Firmware ESP32, dashboard Elixir, dan casing hasil cetak 3D. Mencari satu
+              orang untuk uji lapangan.
+            </p>
+          </article>
+
+          <div class="rk-card flex items-center gap-3 border-dashed p-4">
+            <span class="flex size-9 items-center justify-center rounded-full bg-clay-soft text-clay">
+              <RuangKaryaWeb.Components.Icon.icon name="users" class="size-4" />
+            </span>
+            <p class="text-sm text-ink-soft">Cari rekan untuk proyek berikutnya</p>
+            <.link
+              navigate={~p"/collaborations"}
+              class="ml-auto text-sm font-medium text-accent hover:underline"
+            >
+              Lihat
+            </.link>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- ====================== TIGA PILAR ====================== --%>
+  <section class="border-b border-line bg-surface/50">
+    <div class="mx-auto w-full max-w-6xl px-5 py-16 lg:py-20">
+      <div class="max-w-2xl">
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          Tiga hal yang dijaga RUANGKARYA
+        </h2>
+        <p class="mt-3 text-ink-soft">
+          Bukan jejaring untuk mengejar angka. Setiap bagian dirancang agar karya
+          mendapat perhatian yang layak dan percakapan tetap bernas.
+        </p>
+      </div>
+
+      <div class="mt-10 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-3">
+        <div class="bg-surface p-6 lg:p-7">
+          <span class="flex size-10 items-center justify-center rounded-[var(--radius-field)] bg-accent-soft text-accent">
+            <RuangKaryaWeb.Components.Icon.icon name="layers" class="size-5" />
+          </span>
+          <h3 class="mt-4 text-base font-semibold text-ink">Portofolio yang utuh</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            Proyek menyimpan galeri, tonggak, anggota tim, dan catatan pembaruan. Satu
+            tautan cukup untuk menjelaskan seluruh perjalanan karya.
+          </p>
+        </div>
+
+        <div class="bg-surface p-6 lg:p-7">
+          <span class="flex size-10 items-center justify-center rounded-[var(--radius-field)] bg-clay-soft text-clay">
+            <RuangKaryaWeb.Components.Icon.icon name="message-square-quote" class="size-5" />
+          </span>
+          <h3 class="mt-4 text-base font-semibold text-ink">Umpan balik yang terbaca</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            Permintaan umpan balik punya jenis, status, dan penanda masukan berguna.
+            Kreator tahu mana saran yang benar-benar membantu.
+          </p>
+        </div>
+
+        <div class="bg-surface p-6 lg:p-7">
+          <span class="flex size-10 items-center justify-center rounded-[var(--radius-field)] bg-sage-soft text-sage">
+            <RuangKaryaWeb.Components.Icon.icon name="handshake" class="size-5" />
+          </span>
+          <h3 class="mt-4 text-base font-semibold text-ink">Kolaborasi yang jelas</h3>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            Peluang kolaborasi mencantumkan peran, keahlian, dan tenggat. Lamaran
+            diterima atau ditolak dengan alasan, bukan dibiarkan menggantung.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- ====================== SOROTAN PROYEK ====================== --%>
+  <section :if={@sorotan_proyek != []} class="border-b border-line">
+    <div class="mx-auto w-full max-w-6xl px-5 py-16 lg:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">Sorotan</p>
+          <h2 class="mt-2 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Karya yang sedang dikerjakan
+          </h2>
+        </div>
+        <.link navigate={~p"/projects"} class="rk-btn rk-btn-secondary rk-btn-sm">
+          Semua proyek <RuangKaryaWeb.Components.Icon.icon name="arrow-right" class="size-3.5" />
+        </.link>
+      </div>
+
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <RuangKaryaWeb.Components.UI.kartu_proyek
+          :for={proyek <- @sorotan_proyek}
+          project={proyek}
+        />
+      </div>
+    </div>
+  </section>
+
+  <%!-- ====================== PRINSIP ====================== --%>
+  <section class="border-b border-line bg-[var(--rk-navy)] text-[#f5f3ee]">
+    <div class="mx-auto grid w-full max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:py-20">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#b9a4f0]">Prinsip</p>
+        <blockquote class="mt-5 font-display text-2xl font-medium leading-snug tracking-tight sm:text-[1.75rem]">
+          “Kritik yang baik bukan yang paling tajam, melainkan yang paling jelas
+          menunjukkan apa yang perlu diperbaiki dan mengapa.”
+        </blockquote>
+        <p class="mt-5 text-sm leading-relaxed text-[#c6ccda]">
+          Karena itu setiap masukan dapat ditandai berguna, dan setiap permintaan umpan
+          balik menyebutkan jenis masukan yang diharapkan.
+        </p>
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-[var(--radius-card)] border border-[rgb(245_243_238_/_0.16)] p-5">
+          <p class="font-display text-2xl font-semibold">Terarah</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#c6ccda]">
+            Umpan balik diminta per jenis: antarmuka, kode, desain, fotografi, atau saran
+            umum.
+          </p>
+        </div>
+        <div class="rounded-[var(--radius-card)] border border-[rgb(245_243_238_/_0.16)] p-5">
+          <p class="font-display text-2xl font-semibold">Terbaca</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#c6ccda]">
+            Balasan bertingkat dibatasi kedalamannya agar percakapan tetap dapat diikuti.
+          </p>
+        </div>
+        <div class="rounded-[var(--radius-card)] border border-[rgb(245_243_238_/_0.16)] p-5">
+          <p class="font-display text-2xl font-semibold">Terjaga</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#c6ccda]">
+            Blokir, bisukan, dan laporan ditangani di server dengan jejak audit yang dapat
+            ditelusuri.
+          </p>
+        </div>
+        <div class="rounded-[var(--radius-card)] border border-[rgb(245_243_238_/_0.16)] p-5">
+          <p class="font-display text-2xl font-semibold">Terbuka</p>
+          <p class="mt-2 text-sm leading-relaxed text-[#c6ccda]">
+            Kode sumber tersedia di GitHub dengan lisensi AGPL-3.0. Siapa pun dapat
+            memeriksa dan menjalankannya sendiri.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- ====================== TAGAR POPULER ====================== --%>
+  <section :if={@tagar_populer != []} class="border-b border-line">
+    <div class="mx-auto w-full max-w-6xl px-5 py-14">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="mr-2 text-sm font-semibold text-ink">Topik yang ramai</h2>
+        <.link
+          :for={tagar <- @tagar_populer}
+          navigate={~p"/tags/#{tagar.name}"}
+          class="rk-chip hover:border-accent hover:text-accent"
+        >
+          #{tagar.name}
+          <span class="ml-1.5 text-ink-muted">{tagar.posts_count}</span>
+        </.link>
+      </div>
+    </div>
+  </section>
+
+  <%!-- ====================== AJAKAN AKHIR ====================== --%>
+  <section>
+    <div class="mx-auto w-full max-w-6xl px-5 py-16 lg:py-24">
+      <div class="mx-auto max-w-2xl text-center">
+        <h2 class="font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">
+          Mulai dari satu karya yang sedang Anda kerjakan.
+        </h2>
+        <p class="mt-4 text-ink-soft">
+          Tidak perlu menunggu sempurna. Unggah proses, tulis apa yang membuat Anda
+          buntu, dan biarkan percakapan bekerja.
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <.link navigate={~p"/users/register"} class="rk-btn rk-btn-primary rk-btn-lg">
+            Buat akun gratis
+          </.link>
+          <.link navigate={~p"/about"} class="rk-btn rk-btn-ghost rk-btn-lg">
+            Kenali RUANGKARYA
+          </.link>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layouts.publik>

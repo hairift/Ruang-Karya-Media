@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content={
+        assigns[:meta_description] ||
+          "RUANGKARYA adalah ruang bagi kreator, developer, dan desainer untuk membagikan karya, membangun portofolio, serta menemukan rekan kolaborasi."
+      }
+    /> <meta property="og:site_name" content="RUANGKARYA" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={assigns[:page_title] || "RUANGKARYA"} />
+    <meta
+      property="og:description"
+      content={
+        assigns[:meta_description] ||
+          "Ruang untuk membagikan karya, membangun portofolio, dan berkolaborasi."
+      }
+    /> <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={~p"/images/favicon.svg"} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={~p"/images/favicon.svg"} /> <.live_title
+      default="RUANGKARYA"
+      suffix=" · RUANGKARYA"
+      phx-no-format
+    >{assigns[:page_title]}</.live_title>
+    <link
+      phx-track-static
+      rel="preload"
+      href="/fonts/inter-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      phx-track-static
+      rel="preload"
+      href="/fonts/fraunces-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    /> <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script nonce={assigns[:csp_nonce]}>
+      // Tema diterapkan sebelum halaman digambar untuk mencegah kedipan warna.
+      (() => {
+        const sistem = () => matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        const terapkan = (tema) => {
+          const akhir = tema === "system" ? sistem() : tema;
+          document.documentElement.setAttribute("data-theme", akhir);
+          document.documentElement.setAttribute("data-theme-source", tema);
+        };
+        try {
+          terapkan(localStorage.getItem("rk:tema") || document.documentElement.dataset.themeServer || "system");
+        } catch (_) {
+          terapkan("system");
+        }
+        window.addEventListener("phx:set-theme", (e) => {
+          const tema = e.target.dataset.phxTheme;
+          try { localStorage.setItem("rk:tema", tema); } catch (_) {}
+          terapkan(tema);
+        });
+        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+          let tema = "system";
+          try { tema = localStorage.getItem("rk:tema") || "system"; } catch (_) {}
+          if (tema === "system") terapkan("system");
+        });
+      })();
+    </script>
+
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+  </head>
+
+  <body class="min-h-dvh bg-canvas text-ink antialiased">
+    <a href="#konten-utama" class="rk-skip-link">Lewati ke konten utama</a> {@inner_content}
+  </body>
+</html>

@@ -1,0 +1,231 @@
+defmodule RuangKaryaWeb.Live.Shell do
+  @moduledoc """
+  Perkakas bersama untuk LiveView di dalam aplikasi.
+
+  Menyediakan hook `on_mount` yang mengisi jumlah notifikasi dan pesan belum
+  dibaca, penyegaran angka tersebut saat notifikasi baru datang, serta penangan
+  aksi standar pada kartu postingan.
+
+  Aksi postingan (`like`, `bookmark`, `repost`, `pin_post`, `delete_post`)
+  dijalankan melalui context sehingga aturan otorisasi tetap berada di satu
+  tempat. Bila socket memiliki assign `:posts` berupa daftar, entri yang
+  berubah diganti di tempat agar tampilan tidak perlu memuat ulang halaman.
+  """
+
+  import Phoenix.Component, only: [assign: 2, assign: 3]
+
+  alias RuangKarya.{Messaging, Notifications, Posts}
+  alias RuangKarya.Accounts.User
+
+  @doc """
+  Hook `on_mount` untuk mengisi data kerangka aplikasi.
+  """
+  def on_mount(:assign_shell, _params, _session, socket) do
+    user = pengguna(socket)
+
+    socket =
+      assign(socket,
+        jumlah_notifikasi: Notifications.unread_count(user),
+        jumlah_pesan: Messaging.total_unread(user)
+      )
+
+    if user, do: Notifications.subscribe(user)
+    {:cont, socket}
+  end
+
+  defp pengguna(socket) do
+    case socket.assigns[:current_scope] do
+      %{user: %User{} = user} -> user
+      _ -> nil
+    end
+  end
+
+  @doc "Menyegarkan angka notifikasi dan pesan belum dibaca."
+  def refresh_counts(socket) do
+    user = pengguna(socket)
+
+    assign(socket,
+      jumlah_notifikasi: Notifications.unread_count(user),
+      jumlah_pesan: Messaging.total_unread(user)
+    )
+  end
+
+  @doc """
+  Menangani aksi standar pada kartu postingan.
+
+  Mengembalikan `{:noreply, socket}` bila aksi dikenali. Pemanggil dapat
+  memakai pola `case` sederhana karena seluruh aksi yang didukung selalu
+  menghasilkan `{:noreply, socket}`.
+  """
+  def tangani_aksi_postingan("like", %{"id" => id}, socket) do
+    user = pengguna(socket)
+    post = ambil_postingan(socket, id)
+
+    cond do
+      is_nil(user) ->
+        {:noreply, socket}
+
+      is_nil(post) ->
+        {:noreply, socket}
+
+      Posts.liked?(user, post) ->
+        Posts.unlike(user, post)
+        {:noreply, perbarui_postingan(socket, id, %{likes_count: max(post.likes_count - 1, 0)})}
+
+      true ->
+        Posts.like(user, post)
+        {:noreply, perbarui_postingan(socket, id, %{likes_count: post.likes_count + 1})}
+    end
+  end
+
+  def tangani_aksi_postingan("bookmark", %{"id" => id}, socket) do
+    user = pengguna(socket)
+    post = ambil_postingan(socket, id)
+
+    cond do
+      is_nil(user) or is_nil(post) ->
+        {:noreply, socket}
+
+      Posts.bookmarked?(user, post) ->
+        Posts.unbookmark(user, post)
+
+        {:noreply,
+         perbarui_postingan(socket, id, %{bookmarks_count: max(post.bookmarks_count - 1, 0)})}
+
+      true ->
+        Posts.bookmark(user, post)
+        {:noreply, perbarui_postingan(socket, id, %{bookmarks_count: post.bookmarks_count + 1})}
+    end
+  end
+
+  def tangani_aksi_postingan("repost", %{"id" => id}, socket) do
+    user = pengguna(socket)
+    post = ambil_postingan(socket, id)
+
+    cond do
+      is_nil(user) or is_nil(post) ->
+        {:noreply, socket}
+
+      Posts.reposted?(user, post) ->
+        Posts.unrepost(user, post)
+
+        {:noreply,
+         perbarui_postingan(socket, id, %{reposts_count: max(post.reposts_count - 1, 0)})}
+
+      true ->
+        case Posts.repost(user, post) do
+          {:ok, _} ->
+            {:noreply, perbarui_postingan(socket, id, %{reposts_count: post.reposts_count + 1})}
+
+          {:error, _} ->
+            {:noreply, socket}
+        end
+    end
+  end
+
+  def tangani_aksi_postingan("pin_post", %{"id" => id}, socket) do
+    user = pengguna(socket)
+    post = ambil_postingan(socket, id)
+
+    if user && post && Posts.can_manage?(post, user) do
+      {:ok, diperbarui} = Posts.toggle_pin(post)
+      {:noreply, perbarui_postingan(socket, id, %{pinned: diperbarui.pinned})}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def tangani_aksi_postingan("delete_post", %{"id" => id}, socket) do
+    user = pengguna(socket)
+    post = ambil_postingan(socket, id)
+
+    if user && post && Posts.can_manage?(post, user) do
+      {:ok, _} = Posts.delete_post(post)
+
+      socket =
+        socket
+        |> hapus_dari_daftar(id)
+        |> Phoenix.LiveView.put_flash(:info, "Postingan berhasil dihapus.")
+
+      {:noreply, socket}
+    else
+      {:noreply,
+       Phoenix.LiveView.put_flash(socket, :error, "Anda tidak berhak menghapus postingan ini.")}
+    end
+  end
+
+  def tangani_aksi_postingan("share", %{"id" => id}, socket) do
+    url = RuangKaryaWeb.Endpoint.url() <> "/posts/#{id}"
+    {:noreply, Phoenix.LiveView.push_event(socket, "salin_tautan", %{tautan: url})}
+  end
+
+  def tangani_aksi_postingan(_event, _params, socket), do: {:noreply, socket}
+
+  ## Pembantu internal
+
+  defp ambil_postingan(socket, id) do
+    id = to_integer(id)
+
+    cond do
+      is_map(socket.assigns[:post]) and socket.assigns.post.id == id ->
+        socket.assigns.post
+
+      is_list(socket.assigns[:posts]) ->
+        Enum.find(socket.assigns.posts, &(&1.id == id))
+
+      true ->
+        Posts.get_post(id)
+    end
+  end
+
+  defp perbarui_postingan(socket, id, perubahan) do
+    id = to_integer(id)
+
+    socket =
+      if is_map(socket.assigns[:post]) and socket.assigns.post.id == id do
+        assign(socket, :post, Map.merge(socket.assigns.post, perubahan))
+      else
+        socket
+      end
+
+    if is_list(socket.assigns[:posts]) do
+      posts =
+        Enum.map(socket.assigns.posts, fn post ->
+          if post.id == id, do: Map.merge(post, perubahan), else: post
+        end)
+
+      assign(socket, :posts, posts)
+    else
+      socket
+    end
+  end
+
+  defp hapus_dari_daftar(socket, id) do
+    id = to_integer(id)
+
+    if is_list(socket.assigns[:posts]) do
+      assign(socket, :posts, Enum.reject(socket.assigns.posts, &(&1.id == id)))
+    else
+      socket
+    end
+  end
+
+  defp to_integer(nilai) when is_integer(nilai), do: nilai
+  defp to_integer(nilai) when is_binary(nilai), do: String.to_integer(nilai)
+
+  @doc """
+  Menghitung penanda like, simpanan, dan bagikan ulang untuk sekumpulan
+  postingan.
+
+  Tiga query dipakai untuk seluruh daftar sehingga tidak terjadi N+1.
+  """
+  def muat_penanda(posts, user) do
+    ids = Enum.map(posts, & &1.id)
+
+    %{
+      liked_ids: Posts.liked_post_ids(user, ids),
+      bookmarked_ids: Posts.bookmarked_post_ids(user, ids),
+      reposted_ids: Posts.reposted_post_ids(user, ids)
+    }
+  end
+end

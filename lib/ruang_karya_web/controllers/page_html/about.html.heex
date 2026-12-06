@@ -1,0 +1,144 @@
+<Layouts.publik flash={@flash} current_scope={@current_scope}>
+  <article class="mx-auto w-full max-w-3xl px-5 py-14 lg:py-20">
+    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-clay">Tentang</p>
+
+    <h1 class="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-[2.75rem]">
+      Ruang kerja sosial untuk orang yang membuat sesuatu.
+    </h1>
+
+    <p class="mt-6 text-[1.0625rem] leading-relaxed text-ink-soft">
+      RUANGKARYA dibuat karena dua hal yang sering hilang dari platform sosial modern:
+      konteks dan kesempatan kedua. Postingan lewat begitu saja, karya tidak pernah
+      dilihat sebagai proses, dan kritik berubah menjadi penilaian singkat tanpa arah.
+      Di sini keduanya dikembalikan.
+    </p>
+
+    <div class="mt-10 space-y-10">
+      <section aria-labelledby="masalah">
+        <h2 id="masalah" class="font-display text-xl font-semibold text-ink">
+          Masalah yang ingin dijawab
+        </h2>
+        <div class="mt-4 space-y-4 text-[0.9375rem] leading-relaxed text-ink-soft">
+          <p>
+            Kreator membutuhkan tempat untuk menaruh karya secara utuh, bukan sekadar
+            unggahan tunggal yang tenggelam dalam beberapa jam. Mereka juga membutuhkan
+            pembaca yang bersedia memberi masukan spesifik, bukan sekadar suka.
+          </p>
+          <p>
+            Di sisi lain, orang yang ingin berkolaborasi membutuhkan informasi yang jelas:
+            keahlian apa yang dicari, sejauh mana proyek berjalan, dan siapa yang sudah
+            terlibat. Semuanya harus terbaca sebelum orang memutuskan untuk melamar.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="prinsip">
+        <h2 id="prinsip" class="font-display text-xl font-semibold text-ink">
+          Prinsip yang dipegang
+        </h2>
+        <dl class="mt-4 space-y-5">
+          <div>
+            <dt class="font-semibold text-ink">Ketenangan mengalahkan keramaian</dt>
+            <dd class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Tidak ada hitungan pengikut yang dibesar-besarkan, tidak ada pengingat
+              palsu, tidak ada notifikasi yang dibuat untuk memancing kunjungan ulang.
+            </dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink">Aksesibilitas bukan tambahan</dt>
+            <dd class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Struktur judul, label formulir, indikator fokus, kontras warna, dan
+              dukungan pembaca layar diperiksa sejak komponen pertama dibuat, bukan
+              setelah aplikasi selesai.
+            </dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink">Otorisasi di server</dt>
+            <dd class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Menyembunyikan tombol tidak pernah dianggap sebagai perlindungan. Setiap
+              aksi diperiksa ulang pada lapisan context sebelum data diubah.
+            </dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-ink">Data milik pengguna</dt>
+            <dd class="mt-1 text-[0.9375rem] leading-relaxed text-ink-soft">
+              Akun dapat dinonaktifkan atau dihapus permanen beserta seluruh datanya.
+              Tidak ada penjualan data dan tidak ada pelacak pihak ketiga.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="teknologi">
+        <h2 id="teknologi" class="font-display text-xl font-semibold text-ink">
+          Dibangun dengan apa
+        </h2>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
+          Aplikasi ini ditulis dengan Elixir dan Phoenix Framework. Antarmuka memakai
+          Phoenix LiveView sehingga pembaruan umpan, pesan, dan notifikasi berjalan
+          melalui koneksi yang sudah terbuka, tanpa menulis banyak JavaScript. Basis data
+          tunggal adalah MariaDB melalui Ecto dan adapter MyXQL.
+        </p>
+
+        <div class="mt-5 overflow-hidden rounded-[var(--radius-card)] border border-line">
+          <table class="w-full text-left text-sm">
+            <caption class="sr-only">Komponen teknologi yang dipakai RUANGKARYA</caption>
+            <thead class="bg-surface-2 text-xs uppercase tracking-wider text-ink-muted">
+              <tr>
+                <th scope="col" class="px-4 py-2.5 font-semibold">Lapisan</th>
+                <th scope="col" class="px-4 py-2.5 font-semibold">Teknologi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line bg-surface">
+              <tr>
+                <th scope="row" class="px-4 py-2.5 font-medium text-ink">Bahasa</th>
+                <td class="px-4 py-2.5 text-ink-soft">Elixir, Erlang/OTP</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-2.5 font-medium text-ink">Kerangka web</th>
+                <td class="px-4 py-2.5 text-ink-soft">Phoenix, Phoenix LiveView</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-2.5 font-medium text-ink">Basis data</th>
+                <td class="px-4 py-2.5 text-ink-soft">MariaDB, Ecto, MyXQL</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-2.5 font-medium text-ink">Gaya</th>
+                <td class="px-4 py-2.5 text-ink-soft">Tailwind CSS</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-2.5 font-medium text-ink">Realtime</th>
+                <td class="px-4 py-2.5 text-ink-soft">Phoenix PubSub, Phoenix Presence</td>
+              </tr>
+              <tr>
+                <th scope="row" class="px-4 py-2.5 font-medium text-ink">Pengujian</th>
+                <td class="px-4 py-2.5 text-ink-soft">ExUnit</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="lisensi">
+        <h2 id="lisensi" class="font-display text-xl font-semibold text-ink">Lisensi</h2>
+        <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-soft">
+          Kode sumber RUANGKARYA dirilis dengan lisensi <abbr title="Affero General Public License versi 3">AGPL-3.0</abbr>. Anda bebas
+          memakai, mempelajari, dan mengubahnya, dengan kewajiban membuka kembali kode
+          bila versi modifikasi dijalankan sebagai layanan jaringan.
+        </p>
+        <div class="mt-5 flex flex-wrap gap-3">
+          <a
+            href="https://github.com/hairift/Ruang-Karya-Media"
+            class="rk-btn rk-btn-secondary"
+            rel="noopener"
+          >
+            <RuangKaryaWeb.Components.Icon.icon name="github" class="size-4" /> Lihat repositori
+          </a>
+          <.link navigate={~p"/users/register"} class="rk-btn rk-btn-primary">
+            Buat akun
+          </.link>
+        </div>
+      </section>
+    </div>
+  </article>
+</Layouts.publik>

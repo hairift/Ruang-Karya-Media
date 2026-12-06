@@ -1,0 +1,650 @@
+/* ==========================================================================
+   RUANGKARYA - Sistem Desain
+   Gaya: Modern Editorial Creative Social Platform
+   Token warna, tipografi, dan komponen dasar untuk mode terang dan gelap.
+   ========================================================================== */
+
+@import "tailwindcss" source(none);
+@import "phoenix-colocated/ruang_karya/colocated.css";
+@source "../css";
+@source "../js";
+@source "../../lib/ruang_karya_web";
+@source "../../_build/dev/phoenix-colocated/ruang_karya/*/";
+
+@custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
+@custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
+@custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* --------------------------------------------------------------------------
+   Font: Inter (teks antarmuka) dan Fraunces (judul editorial).
+   Keduanya berlisensi SIL Open Font License dan disajikan dari server sendiri.
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/fraunces-latin.woff2") format("woff2");
+}
+
+/* --------------------------------------------------------------------------
+   Token tema. Nilai dipetakan ke utilitas Tailwind melalui @theme inline
+   agar perubahan mode terang/gelap langsung berlaku tanpa membangun ulang.
+   -------------------------------------------------------------------------- */
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+
+  --color-canvas: var(--rk-canvas);
+  --color-surface: var(--rk-surface);
+  --color-surface-2: var(--rk-surface-2);
+  --color-surface-3: var(--rk-surface-3);
+  --color-ink: var(--rk-ink);
+  --color-ink-soft: var(--rk-ink-soft);
+  --color-ink-muted: var(--rk-ink-muted);
+  --color-line: var(--rk-line);
+  --color-line-strong: var(--rk-line-strong);
+  --color-accent: var(--rk-accent);
+  --color-accent-hover: var(--rk-accent-hover);
+  --color-accent-soft: var(--rk-accent-soft);
+  --color-accent-ink: var(--rk-accent-ink);
+  --color-clay: var(--rk-clay);
+  --color-clay-soft: var(--rk-clay-soft);
+  --color-sage: var(--rk-sage);
+  --color-sage-soft: var(--rk-sage-soft);
+  --color-navy: var(--rk-navy);
+  --color-danger: var(--rk-danger);
+  --color-danger-soft: var(--rk-danger-soft);
+  --color-warning: var(--rk-warning);
+  --color-warning-soft: var(--rk-warning-soft);
+  --color-success: var(--rk-success);
+  --color-success-soft: var(--rk-success-soft);
+
+  --radius-card: 0.625rem;
+  --radius-field: 0.5rem;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Kanvas dan permukaan */
+  --rk-canvas: #f5f3ee;
+  --rk-surface: #fffdf9;
+  --rk-surface-2: #efebe2;
+  --rk-surface-3: #e6e0d3;
+
+  /* Teks */
+  --rk-ink: #1c2436;
+  --rk-ink-soft: #414c63;
+  --rk-ink-muted: #5f6a80;
+
+  /* Garis */
+  --rk-line: #e0dacd;
+  --rk-line-strong: #c9c1b1;
+
+  /* Aksen utama: lavender yang digelapkan agar lolos kontras teks */
+  --rk-accent: #5b44a6;
+  --rk-accent-hover: #4a3589;
+  --rk-accent-soft: #ece5fa;
+  --rk-accent-ink: #ffffff;
+
+  /* Aksen sekunder: soft clay */
+  --rk-clay: #a0642f;
+  --rk-clay-soft: #f6e6d6;
+
+  /* Aksen tersier: sage green */
+  --rk-sage: #3f5c51;
+  --rk-sage-soft: #e0eae4;
+
+  /* Warna identitas dasar */
+  --rk-navy: #202b43;
+
+  /* Status */
+  --rk-danger: #a3271f;
+  --rk-danger-soft: #fbe4e1;
+  --rk-warning: #8a5a10;
+  --rk-warning-soft: #fbeed2;
+  --rk-success: #2f6b4f;
+  --rk-success-soft: #dfeee5;
+
+  --rk-shadow-sm: 0 1px 2px rgb(28 36 54 / 0.06);
+  --rk-shadow-md: 0 6px 20px -12px rgb(28 36 54 / 0.28);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --rk-canvas: #121826;
+  --rk-surface: #1a2133;
+  --rk-surface-2: #222b3f;
+  --rk-surface-3: #2b3550;
+
+  --rk-ink: #f1eee7;
+  --rk-ink-soft: #c6ccda;
+  --rk-ink-muted: #98a3b8;
+
+  --rk-line: #2c364c;
+  --rk-line-strong: #3d4a66;
+
+  --rk-accent: #b9a4f0;
+  --rk-accent-hover: #c9b8f5;
+  --rk-accent-soft: #2b2444;
+  --rk-accent-ink: #14101f;
+
+  --rk-clay: #e2b78d;
+  --rk-clay-soft: #3a2c1f;
+
+  --rk-sage: #9dbdaf;
+  --rk-sage-soft: #24322c;
+
+  --rk-navy: #e8e3d8;
+
+  --rk-danger: #f0a49d;
+  --rk-danger-soft: #3a1f1d;
+  --rk-warning: #e9c07a;
+  --rk-warning-soft: #362a16;
+  --rk-success: #94c7ab;
+  --rk-success-soft: #1e2f27;
+
+  --rk-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --rk-shadow-md: 0 10px 28px -16px rgb(0 0 0 / 0.7);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--rk-canvas);
+    color: var(--rk-ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--rk-ink);
+  }
+
+  /* Indikator fokus harus selalu terlihat, termasuk saat navigasi keyboard. */
+  :focus-visible {
+    outline: 2px solid var(--rk-accent);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  ::selection {
+    background-color: var(--rk-accent-soft);
+    color: var(--rk-accent);
+  }
+
+  /* Hormati preferensi pengguna yang mengurangi gerakan. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  [data-reduced-motion="true"] *,
+  [data-reduced-motion="true"] *::before,
+  [data-reduced-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Target sentuh minimal 44px pada perangkat sentuh. */
+  @media (pointer: coarse) {
+    button,
+    [role="button"],
+    a.rk-tap {
+      min-height: 2.75rem;
+    }
+  }
+}
+
+@layer components {
+  /* ------------------------------------------------------------------ */
+  /* Tombol                                                              */
+  /* ------------------------------------------------------------------ */
+  .rk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-field);
+    border: 1px solid transparent;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    line-height: 1.25rem;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+    white-space: nowrap;
+  }
+
+  .rk-btn:disabled,
+  .rk-btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .rk-btn-primary {
+    background-color: var(--rk-accent);
+    color: var(--rk-accent-ink);
+    border-color: var(--rk-accent);
+  }
+
+  .rk-btn-primary:hover:not(:disabled) {
+    background-color: var(--rk-accent-hover);
+    border-color: var(--rk-accent-hover);
+  }
+
+  .rk-btn-secondary {
+    background-color: var(--rk-surface);
+    color: var(--rk-ink);
+    border-color: var(--rk-line-strong);
+  }
+
+  .rk-btn-secondary:hover:not(:disabled) {
+    background-color: var(--rk-surface-2);
+  }
+
+  .rk-btn-ghost {
+    background-color: transparent;
+    color: var(--rk-ink-soft);
+    border-color: transparent;
+  }
+
+  .rk-btn-ghost:hover:not(:disabled) {
+    background-color: var(--rk-surface-2);
+    color: var(--rk-ink);
+  }
+
+  .rk-btn-danger {
+    background-color: var(--rk-danger-soft);
+    color: var(--rk-danger);
+    border-color: transparent;
+  }
+
+  .rk-btn-danger:hover:not(:disabled) {
+    background-color: var(--rk-danger);
+    color: var(--rk-surface);
+  }
+
+  .rk-btn-sm {
+    padding: 0.3125rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+
+  .rk-btn-lg {
+    padding: 0.6875rem 1.375rem;
+    font-size: 1rem;
+  }
+
+  .rk-btn-icon {
+    padding: 0.4375rem;
+    border-radius: 0.5rem;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Permukaan                                                           */
+  /* ------------------------------------------------------------------ */
+  .rk-card {
+    background-color: var(--rk-surface);
+    border: 1px solid var(--rk-line);
+    border-radius: var(--radius-card);
+  }
+
+  .rk-card-flat {
+    background-color: transparent;
+    border: 1px solid var(--rk-line);
+    border-radius: var(--radius-card);
+  }
+
+  .rk-panel {
+    background-color: var(--rk-surface);
+    border: 1px solid var(--rk-line);
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+  }
+
+  /* Pemisah bergaya editorial: garis tipis dengan aksen pendek. */
+  .rk-rule {
+    height: 1px;
+    background-color: var(--rk-line);
+    border: 0;
+  }
+
+  .rk-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rk-ink-muted);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Formulir                                                            */
+  /* ------------------------------------------------------------------ */
+  .rk-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--rk-ink);
+    margin-bottom: 0.375rem;
+  }
+
+  .rk-hint {
+    font-size: 0.8125rem;
+    color: var(--rk-ink-muted);
+    margin-top: 0.375rem;
+  }
+
+  .rk-input,
+  .rk-select,
+  .rk-textarea {
+    width: 100%;
+    background-color: var(--rk-surface);
+    color: var(--rk-ink);
+    border: 1px solid var(--rk-line-strong);
+    border-radius: var(--radius-field);
+    padding: 0.5625rem 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    transition: border-color 150ms ease;
+  }
+
+  .rk-textarea {
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  .rk-input::placeholder,
+  .rk-textarea::placeholder {
+    color: var(--rk-ink-muted);
+    opacity: 1;
+  }
+
+  .rk-input:hover,
+  .rk-select:hover,
+  .rk-textarea:hover {
+    border-color: var(--rk-ink-muted);
+  }
+
+  .rk-input:focus,
+  .rk-select:focus,
+  .rk-textarea:focus {
+    outline: none;
+    border-color: var(--rk-accent);
+    box-shadow: 0 0 0 3px var(--rk-accent-soft);
+  }
+
+  .rk-input[aria-invalid="true"],
+  .rk-textarea[aria-invalid="true"],
+  .rk-select[aria-invalid="true"] {
+    border-color: var(--rk-danger);
+  }
+
+  .rk-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--rk-danger);
+    margin-top: 0.375rem;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Label, chip, dan lencana                                            */
+  /* ------------------------------------------------------------------ */
+  .rk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 999px;
+    border: 1px solid var(--rk-line);
+    background-color: var(--rk-surface);
+    padding: 0.1875rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--rk-ink-soft);
+    text-decoration: none;
+  }
+
+  .rk-chip:hover {
+    border-color: var(--rk-line-strong);
+    color: var(--rk-ink);
+  }
+
+  .rk-chip-accent {
+    background-color: var(--rk-accent-soft);
+    border-color: transparent;
+    color: var(--rk-accent);
+  }
+
+  .rk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.25rem;
+    padding: 0.0625rem 0.4375rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .rk-badge-neutral {
+    background-color: var(--rk-surface-2);
+    color: var(--rk-ink-soft);
+  }
+
+  .rk-badge-accent {
+    background-color: var(--rk-accent-soft);
+    color: var(--rk-accent);
+  }
+
+  .rk-badge-clay {
+    background-color: var(--rk-clay-soft);
+    color: var(--rk-clay);
+  }
+
+  .rk-badge-sage {
+    background-color: var(--rk-sage-soft);
+    color: var(--rk-sage);
+  }
+
+  .rk-badge-danger {
+    background-color: var(--rk-danger-soft);
+    color: var(--rk-danger);
+  }
+
+  .rk-badge-warning {
+    background-color: var(--rk-warning-soft);
+    color: var(--rk-warning);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Navigasi                                                            */
+  /* ------------------------------------------------------------------ */
+  .rk-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-field);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--rk-ink-soft);
+    text-decoration: none;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .rk-nav-link:hover {
+    background-color: var(--rk-surface-2);
+    color: var(--rk-ink);
+  }
+
+  .rk-nav-link[aria-current="page"] {
+    background-color: var(--rk-accent-soft);
+    color: var(--rk-accent);
+    font-weight: 600;
+  }
+
+  .rk-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--rk-ink-muted);
+    border-bottom: 2px solid transparent;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .rk-tab:hover {
+    color: var(--rk-ink);
+  }
+
+  .rk-tab[aria-current="page"],
+  .rk-tab[data-active="true"] {
+    color: var(--rk-ink);
+    border-bottom-color: var(--rk-accent);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tipografi konten                                                    */
+  /* ------------------------------------------------------------------ */
+  .rk-prose {
+    color: var(--rk-ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .rk-prose a {
+    color: var(--rk-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .rk-prose strong {
+    color: var(--rk-ink);
+    font-weight: 600;
+  }
+
+  .rk-prose code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: 0.85em;
+    background-color: var(--rk-surface-2);
+    padding: 0.1em 0.35em;
+    border-radius: 0.25rem;
+  }
+
+  .rk-title-display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Utilitas khusus                                                     */
+  /* ------------------------------------------------------------------ */
+  .rk-scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rk-line-strong) transparent;
+  }
+
+  .rk-skip-link {
+    position: absolute;
+    left: 0.75rem;
+    top: -4rem;
+    z-index: 60;
+    background-color: var(--rk-accent);
+    color: var(--rk-accent-ink);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-field);
+    font-weight: 600;
+    transition: top 150ms ease;
+  }
+
+  .rk-skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /* Sembunyikan secara visual namun tetap terbaca pembaca layar. */
+  .rk-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
+/* LiveView membungkus konten dalam div transparan agar layout tetap utuh. */
+[data-phx-session],
+[data-phx-teleported-src] {
+  display: contents;
+}
+
+/* Animasi masuk yang halus, dinonaktifkan saat reduced motion aktif. */
+@keyframes rk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rk-rise {
+  animation: rk-rise 260ms ease-out both;
+}
