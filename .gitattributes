@@ -1,0 +1,19 @@
+# Normalisasi akhir baris.
+#
+# Seluruh berkas teks disimpan dengan LF di repositori, apa pun sistem operasi
+# pengembangnya. Ini mencegah `mix format --check-formatted` gagal di CI karena
+# berkas tersimpan dengan CRLF.
+* text=auto eol=lf
+
+# Berkas biner tidak boleh disentuh.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.ez binary
+*.pdf binary
