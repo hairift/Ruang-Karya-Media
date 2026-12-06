@@ -53,7 +53,7 @@ defmodule RuangKarya.MixProject do
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
-      {:bcrypt_elixir, "~> 3.2"},
+      {:bcrypt_elixir, "~> 4.0"},
       {:stb_image, "~> 1.0"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
